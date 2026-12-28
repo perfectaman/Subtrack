@@ -1,0 +1,30 @@
+{
+  "name": "subtrack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestionnaire personnel d'abonnements et de finances, auto-hébergé.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @subtrack/api",
+    "dev:web": "npm run dev -w @subtrack/web",
+    "build": "npm run build -w @subtrack/api && npm run build -w @subtrack/web",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
+    "test:e2e": "npm run test:e2e -w @subtrack/api",
+    "db:generate": "npm run db:generate -w @subtrack/api",
+    "db:migrate": "npm run db:migrate -w @subtrack/api",
+    "db:deploy": "npm run db:deploy -w @subtrack/api",
+    "openapi": "npm run openapi -w @subtrack/api"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "^3.27.0"
+  }
+}

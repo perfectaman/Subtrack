@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Propriétaire de l'instance. SubTrack est mono-utilisateur : `ownerSlot`
+/// (unique, toujours 1) empêche la base d'accepter un second compte.
+model User {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  ownerSlot    Int       @unique @default(1)
+  displayName  String    @db.VarChar(80)
+  email        String    @unique @db.VarChar(254)
+  passwordHash String
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  sessions     Session[]
+}
+
+/// Seule l'empreinte SHA-256 du jeton est conservée, jamais le jeton.
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}

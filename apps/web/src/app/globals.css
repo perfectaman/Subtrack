@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+:root {
+  --background: #f4f7f7;
+  --foreground: #14262b;
+  --card: #ffffff;
+  --card-foreground: #14262b;
+  --popover: #ffffff;
+  --popover-foreground: #14262b;
+  --primary: #0b5561;
+  --primary-foreground: #ffffff;
+  --secondary: #e3eff0;
+  --secondary-foreground: #0b4650;
+  --muted: #edf2f2;
+  --muted-foreground: #55686d;
+  --accent: #e3eff0;
+  --accent-foreground: #0b4650;
+  --destructive: #ae2a1f;
+  --attention: #8a5200;
+  --attention-soft: #fdf1da;
+  --border: #dae3e4;
+  --input: #b9c7c9;
+  --ring: #0b5561;
+  --radius: 0.375rem;
+}
+
+@theme inline {
+  --font-sans: 'Libre Franklin Variable', system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background text-foreground text-[15px] leading-normal antialiased;
+  }
+  h1 {
+    @apply text-[1.625rem] leading-tight font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-[1.0625rem] leading-snug font-semibold;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
