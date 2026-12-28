@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!user) return <p className="sr-only">Chargement…</p>;
 
   return (
-    <div className="lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="lg:grid lg:grid-cols-[17rem_1fr]">
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r bg-card px-3 py-5 lg:flex lg:flex-col">
         <Link href="/" className="mb-6 px-3">
           <Brand />

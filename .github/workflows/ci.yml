@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: subtrack
+          POSTGRES_PASSWORD: subtrack
+          POSTGRES_DB: subtrack_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U subtrack"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://subtrack:subtrack@localhost:5432/subtrack_test
+      TEST_DATABASE_URL: postgresql://subtrack:subtrack@localhost:5432/subtrack_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run db:deploy
+      - run: npm run test:e2e
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Démarrer l'application complète
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+          docker compose up --build --detach --wait --wait-timeout 180
+      - run: curl --fail http://localhost:3000/api/health
+      - if: failure()
+        run: docker compose logs

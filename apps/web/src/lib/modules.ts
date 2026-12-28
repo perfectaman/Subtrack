@@ -28,20 +28,7 @@ export interface AppModule {
 
 export const MODULES: AppModule[] = [
   { slug: '', label: 'Dashboard', icon: LayoutDashboard },
-  {
-    slug: 'abonnements',
-    label: 'Abonnements',
-    icon: CreditCard,
-    planned: {
-      version: 'V0.2',
-      summary: 'Tous vos abonnements au même endroit, avec leur coût réel et leurs échéances.',
-      features: [
-        'Ajout, modification, archivage et suppression',
-        'Historique des paiements confirmés',
-        'Totaux mensuels, annuels et par catégorie',
-      ],
-    },
-  },
+  { slug: 'abonnements', label: 'Abonnements', icon: CreditCard },
   {
     slug: 'resiliation',
     label: 'Centre de résiliation',

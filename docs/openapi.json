@@ -1,0 +1,1381 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Vérifie que l'API et la base de données répondent",
+        "tags": [
+          "Système"
+        ]
+      }
+    },
+    "/api/subscriptions": {
+      "get": {
+        "operationId": "SubscriptionsController_list",
+        "parameters": [
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubscriptionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Liste les abonnements courants ou archivés",
+        "tags": [
+          "Abonnements"
+        ]
+      },
+      "post": {
+        "operationId": "SubscriptionsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSubscriptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute un abonnement",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/subscriptions/{id}": {
+      "get": {
+        "operationId": "SubscriptionsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Détail d'un abonnement et historique de ses paiements",
+        "tags": [
+          "Abonnements"
+        ]
+      },
+      "put": {
+        "operationId": "SubscriptionsController_replace",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSubscriptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remplace toutes les informations d'un abonnement",
+        "tags": [
+          "Abonnements"
+        ]
+      },
+      "delete": {
+        "operationId": "SubscriptionsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime définitivement un abonnement et son historique",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/subscriptions/{id}/archive": {
+      "post": {
+        "operationId": "SubscriptionsController_archive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Archive un abonnement en conservant son historique",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/subscriptions/{id}/restore": {
+      "post": {
+        "operationId": "SubscriptionsController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Désarchive un abonnement",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/subscriptions/{id}/confirm-due": {
+      "post": {
+        "operationId": "SubscriptionsController_confirmDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Confirme le paiement de l'échéance en cours et passe à la suivante",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/subscriptions/{id}/skip-due": {
+      "post": {
+        "operationId": "SubscriptionsController_skipDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Passe à l'échéance suivante sans enregistrer de paiement",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/subscriptions/{id}/payments": {
+      "post": {
+        "operationId": "SubscriptionsController_addPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute un paiement passé à l'historique, sans changer l'échéance",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/subscriptions/{id}/payments/{paymentId}": {
+      "delete": {
+        "operationId": "SubscriptionsController_removePayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Retire un paiement de l'historique",
+        "tags": [
+          "Abonnements"
+        ]
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "operationId": "DashboardController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Indicateurs, échéances et prévisions des abonnements",
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/export": {
+      "get": {
+        "operationId": "ExportController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Télécharge toutes les données au format JSON, sans mot de passe ni session",
+        "tags": [
+          "Données personnelles"
+        ]
+      }
+    },
+    "/api/auth/status": {
+      "get": {
+        "operationId": "AuthController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "État de l'instance et utilisateur connecté",
+        "tags": [
+          "Authentification"
+        ]
+      }
+    },
+    "/api/auth/setup": {
+      "post": {
+        "operationId": "AuthController_setup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Crée le compte propriétaire (une seule fois)",
+        "tags": [
+          "Authentification"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ouvre une session",
+        "tags": [
+          "Authentification"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Ferme la session courante",
+        "tags": [
+          "Authentification"
+        ]
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Change le mot de passe et ferme les autres sessions",
+        "tags": [
+          "Authentification"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "SubTrack API",
+    "description": "API REST de SubTrack. L'authentification repose sur le cookie `subtrack_session` ; toute requête qui modifie des données doit porter l'en-tête `x-subtrack-client`.",
+    "version": "0.2.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "subtrack_session"
+      }
+    },
+    "schemas": {
+      "SubscriptionCategory": {
+        "type": "string",
+        "enum": [
+          "VIDEO",
+          "MUSIC",
+          "CLOUD_STORAGE",
+          "PRODUCTIVITY",
+          "MOBILE_APP",
+          "SOFTWARE",
+          "GAMING",
+          "PHONE",
+          "INTERNET",
+          "NEWS",
+          "FITNESS",
+          "OTHER"
+        ]
+      },
+      "IntervalUnit": {
+        "type": "string",
+        "enum": [
+          "DAY",
+          "WEEK",
+          "MONTH",
+          "YEAR"
+        ]
+      },
+      "SubscriptionStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "PAUSED",
+          "CANCELLED",
+          "UPCOMING"
+        ]
+      },
+      "UsageLevel": {
+        "type": "string",
+        "enum": [
+          "UNSPECIFIED",
+          "USED",
+          "RARELY_USED",
+          "UNUSED"
+        ]
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "CREDIT_CARD",
+          "DEBIT_CARD",
+          "BANK_DEBIT",
+          "PAYPAL",
+          "APP_STORE",
+          "GIFT_CARD",
+          "OTHER"
+        ]
+      },
+      "SubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionCategory"
+              }
+            ]
+          },
+          "price": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "intervalUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "number"
+          },
+          "monthlyCost": {
+            "type": "string",
+            "description": "Équivalent mensuel, dans la devise de l’abonnement"
+          },
+          "annualCost": {
+            "type": "string",
+            "description": "Équivalent annuel, dans la devise de l’abonnement"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionStatus"
+              }
+            ]
+          },
+          "usage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageLevel"
+              }
+            ]
+          },
+          "isDue": {
+            "type": "boolean",
+            "description": "L'échéance est arrivée et attend une confirmation"
+          },
+          "nextPaymentDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "cancellationConfirmedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "price",
+          "currency",
+          "intervalUnit",
+          "intervalCount",
+          "monthlyCost",
+          "annualCost",
+          "status",
+          "usage",
+          "isDue",
+          "nextPaymentDate",
+          "startDate",
+          "cancellationConfirmedOn",
+          "endDate",
+          "paymentMethod",
+          "paymentLabel",
+          "url",
+          "notes",
+          "archived"
+        ]
+      },
+      "PaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "currency",
+          "paidOn"
+        ]
+      },
+      "SubscriptionDetailsDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionCategory"
+              }
+            ]
+          },
+          "price": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "intervalUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "number"
+          },
+          "monthlyCost": {
+            "type": "string",
+            "description": "Équivalent mensuel, dans la devise de l’abonnement"
+          },
+          "annualCost": {
+            "type": "string",
+            "description": "Équivalent annuel, dans la devise de l’abonnement"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionStatus"
+              }
+            ]
+          },
+          "usage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageLevel"
+              }
+            ]
+          },
+          "isDue": {
+            "type": "boolean",
+            "description": "L'échéance est arrivée et attend une confirmation"
+          },
+          "nextPaymentDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "cancellationConfirmedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "price",
+          "currency",
+          "intervalUnit",
+          "intervalCount",
+          "monthlyCost",
+          "annualCost",
+          "status",
+          "usage",
+          "isDue",
+          "nextPaymentDate",
+          "startDate",
+          "cancellationConfirmedOn",
+          "endDate",
+          "paymentMethod",
+          "paymentLabel",
+          "url",
+          "notes",
+          "archived",
+          "payments"
+        ]
+      },
+      "SaveSubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Netflix"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionCategory"
+              }
+            ]
+          },
+          "price": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CAD",
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "intervalUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionStatus"
+              }
+            ]
+          },
+          "usage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageLevel"
+              }
+            ]
+          },
+          "nextPaymentDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date",
+            "nullable": true
+          },
+          "cancellationConfirmedOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60,
+            "example": "Visa perso"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://www.netflix.com"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "price",
+          "currency",
+          "intervalUnit",
+          "intervalCount",
+          "status",
+          "usage"
+        ]
+      },
+      "ConfirmDueDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "paidOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "amount",
+          "paidOn",
+          "dueDate"
+        ]
+      },
+      "SettleDueDto": {
+        "type": "object",
+        "properties": {
+          "dueDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "dueDate"
+        ]
+      },
+      "PaymentInputDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "paidOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "amount",
+          "paidOn"
+        ]
+      },
+      "MoneyDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "42.50"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
+        ]
+      },
+      "CategoryCostDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionCategory"
+              }
+            ]
+          },
+          "monthly": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "monthly"
+        ]
+      },
+      "DuePaymentDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "42.50"
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "currency",
+          "amount",
+          "subscriptionId",
+          "name",
+          "date"
+        ]
+      },
+      "ForecastMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-01"
+          },
+          "total": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "total"
+        ]
+      },
+      "DashboardDto": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "activeCount": {
+            "type": "number"
+          },
+          "upcomingCount": {
+            "type": "number"
+          },
+          "unusedCount": {
+            "type": "number"
+          },
+          "monthlyCost": {
+            "description": "Abonnements actifs",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "annualCost": {
+            "description": "Abonnements actifs",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "unusedMonthlyCost": {
+            "description": "Actifs déclarés inutilisés",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCostDto"
+            }
+          },
+          "paidThisMonth": {
+            "description": "Réel : paiements confirmés ce mois-ci",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "expectedThisMonth": {
+            "description": "Prévision : échéances non confirmées du mois",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "toConfirm": {
+            "description": "Échéances arrivées, à confirmer",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DuePaymentDto"
+            }
+          },
+          "next30Days": {
+            "description": "Prévision : 30 prochains jours",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DuePaymentDto"
+            }
+          },
+          "forecast": {
+            "description": "Prévision : 12 prochains mois complets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastMonthDto"
+            }
+          }
+        },
+        "required": [
+          "today",
+          "activeCount",
+          "upcomingCount",
+          "unusedCount",
+          "monthlyCost",
+          "annualCost",
+          "unusedMonthlyCost",
+          "byCategory",
+          "paidThisMonth",
+          "expectedThisMonth",
+          "toConfirm",
+          "next30Days",
+          "forecast"
+        ]
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "displayName",
+          "email"
+        ]
+      },
+      "AuthStatusDto": {
+        "type": "object",
+        "properties": {
+          "setupRequired": {
+            "type": "boolean",
+            "description": "Vrai tant qu'aucun compte n'existe sur cette instance."
+          },
+          "user": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "setupRequired",
+          "user"
+        ]
+      },
+      "SetupDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "example": "moi@exemple.ca"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12
+          }
+        },
+        "required": [
+          "displayName",
+          "email",
+          "password"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "moi@exemple.ca"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 12
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      }
+    }
+  }
+}

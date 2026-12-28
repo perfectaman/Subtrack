@@ -10,7 +10,7 @@ export class ApiError extends Error {
 const UNREACHABLE = "L'API SubTrack ne répond pas. Vérifiez que le serveur est démarré.";
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
 }
 

@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { MODULES } from '@/lib/modules';
 
 const SECTIONS = [
-  { title: 'Abonnements', slug: 'abonnements', metrics: 'Abonnements actifs, coût mensuel et annuel, prochains renouvellements' },
   { title: 'Revenus et dépenses du mois', slug: 'depenses', metrics: 'Revenus, dépenses fixes et variables, factures à venir, dettes en cours' },
   { title: 'Solde disponible et budget', slug: 'budget', metrics: "Solde estimé, capacité d'épargne restante, prévisions" },
   { title: 'Épargne', slug: 'epargne', metrics: 'Montant épargné, objectifs en cours, progression' },

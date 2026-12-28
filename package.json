@@ -1,6 +1,6 @@
 {
   "name": "subtrack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Gestionnaire personnel d'abonnements et de finances, auto-hébergé.",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev:api": "npm run dev -w @subtrack/api",

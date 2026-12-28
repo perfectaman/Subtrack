@@ -10,14 +10,15 @@ datasource db {
 /// Propriétaire de l'instance. SubTrack est mono-utilisateur : `ownerSlot`
 /// (unique, toujours 1) empêche la base d'accepter un second compte.
 model User {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  ownerSlot    Int       @unique @default(1)
-  displayName  String    @db.VarChar(80)
-  email        String    @unique @db.VarChar(254)
-  passwordHash String
-  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
-  sessions     Session[]
+  id            String         @id @default(uuid(7)) @db.Uuid
+  ownerSlot     Int            @unique @default(1)
+  displayName   String         @db.VarChar(80)
+  email         String         @unique @db.VarChar(254)
+  passwordHash  String
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  sessions      Session[]
+  subscriptions Subscription[]
 }
 
 /// Seule l'empreinte SHA-256 du jeton est conservée, jamais le jeton.
@@ -31,4 +32,99 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  UPCOMING
+}
+
+enum SubscriptionCategory {
+  VIDEO
+  MUSIC
+  CLOUD_STORAGE
+  PRODUCTIVITY
+  MOBILE_APP
+  SOFTWARE
+  GAMING
+  PHONE
+  INTERNET
+  NEWS
+  FITNESS
+  OTHER
+}
+
+enum IntervalUnit {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  DEBIT_CARD
+  BANK_DEBIT
+  PAYPAL
+  APP_STORE
+  GIFT_CARD
+  OTHER
+}
+
+/// Renseigné par l'utilisateur : SubTrack ne mesure pas l'utilisation réelle.
+enum UsageLevel {
+  UNSPECIFIED
+  USED
+  RARELY_USED
+  UNUSED
+}
+
+model Subscription {
+  id                      String                @id @default(uuid(7)) @db.Uuid
+  userId                  String                @db.Uuid
+  name                    String                @db.VarChar(120)
+  category                SubscriptionCategory
+  price                   Decimal               @db.Decimal(10, 2)
+  currency                String                @default("CAD") @db.Char(3)
+  /// Un prélèvement tous les `intervalCount` `intervalUnit`.
+  intervalUnit            IntervalUnit
+  intervalCount           Int
+  /// Prochaine échéance non confirmée. Peut être passée.
+  nextPaymentDate         DateTime?             @db.Date
+  /// Origine du calcul des échéances : conserve le jour 31 malgré les mois courts.
+  anchorDate              DateTime?             @db.Date
+  startDate               DateTime?             @db.Date
+  status                  SubscriptionStatus
+  usage                   UsageLevel            @default(UNSPECIFIED)
+  /// Date à laquelle le fournisseur a confirmé la résiliation. Obligatoire pour CANCELLED.
+  cancellationConfirmedOn DateTime?             @db.Date
+  /// Fin effective de l'accès après résiliation.
+  endDate                 DateTime?             @db.Date
+  paymentMethod           PaymentMethod?
+  /// Repère libre (« Visa perso »), jamais un numéro de carte.
+  paymentLabel            String?               @db.VarChar(60)
+  url                     String?               @db.VarChar(500)
+  notes                   String?               @db.VarChar(2000)
+  archivedAt              DateTime?             @db.Timestamptz(3)
+  createdAt               DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime              @updatedAt @db.Timestamptz(3)
+  user                    User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments                SubscriptionPayment[]
+
+  @@index([userId, archivedAt])
+}
+
+/// Paiement réellement effectué et confirmé par l'utilisateur, jamais une prévision.
+model SubscriptionPayment {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  subscriptionId String       @db.Uuid
+  amount         Decimal      @db.Decimal(10, 2)
+  currency       String       @db.Char(3)
+  paidOn         DateTime     @db.Date
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, paidOn])
 }

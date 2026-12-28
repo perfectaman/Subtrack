@@ -1,10 +1,5 @@
-import { PlannedSections } from '@/components/dashboard/planned-sections';
+import { Dashboard } from '@/components/dashboard/dashboard';
 
 export default function DashboardPage() {
-  return (
-    <>
-      <h1>Dashboard</h1>
-      <PlannedSections />
-    </>
-  );
+  return <Dashboard />;
 }
