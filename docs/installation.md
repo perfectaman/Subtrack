@@ -11,6 +11,8 @@
 
 Ne changez pas `POSTGRES_PASSWORD` après le premier démarrage : PostgreSQL ne le lit qu'à la création de la base.
 
+Sous Windows, une fois `.env` rempli, un double-clic sur `demarrer.cmd` fait les étapes 4 à 6.
+
 ## Accès depuis le téléphone
 
 Sur le même réseau, ouvrez `http://ADRESSE-DU-SERVEUR:3000`. En HTTP, le mot de passe et les données circulent en clair sur ce réseau.
