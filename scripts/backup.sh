@@ -14,7 +14,7 @@ backup() {
   if pg_dump --format=custom --no-owner --file="$target.partial" && mv "$target.partial" "$target"; then
     echo "Sauvegarde créée : $target"
     # La rotation n'a lieu qu'après un succès : une panne n'efface pas les anciennes.
-    find "$dir" -name 'subtrack-*.dump' -mtime "+$keep_days" -delete
+    find "$dir" -name 'subtrack-*.dump' -mtime "+$keep_days" -exec rm -f {} +
   else
     rm -f "$target.partial"
     echo "ÉCHEC de la sauvegarde" >&2

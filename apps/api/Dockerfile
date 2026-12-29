@@ -25,4 +25,5 @@ WORKDIR /app/apps/api
 USER node
 EXPOSE 4000
 # Applique les migrations en attente, puis laisse Node recevoir les signaux d'arrêt.
-CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/main.js"]
+# Prisma est appelé sans npx, qui contacterait le registre npm à chaque démarrage.
+CMD ["sh", "-c", "/app/node_modules/.bin/prisma migrate deploy && exec node dist/main.js"]

@@ -132,10 +132,14 @@ export const subscriptionQuery = (id: string) => ({
   queryFn: () => api<SubscriptionDetails>(`/subscriptions/${id}`),
 });
 
-/** Modifie des abonnements, puis actualise tout ce qui en dépend. */
+/**
+ * Modifie des abonnements, puis actualise tout ce qui en dépend.
+ * `deletedId` évite de redemander à l'API un abonnement qui vient d'être supprimé.
+ */
 export function useSubscriptionMutation<Input = void, Output = void>(
   mutationFn: (input: Input) => Promise<Output>,
   onDone?: (output: Output) => void,
+  deletedId?: string,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -143,7 +147,10 @@ export function useSubscriptionMutation<Input = void, Output = void>(
     onSuccess: (output) => {
       onDone?.(output);
       return Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['subscriptions'] }),
+        queryClient.invalidateQueries({
+          queryKey: ['subscriptions'],
+          predicate: ({ queryKey }) => !deletedId || queryKey[1] !== deletedId,
+        }),
         queryClient.invalidateQueries({ queryKey: dashboardQuery.queryKey }),
       ]);
     },

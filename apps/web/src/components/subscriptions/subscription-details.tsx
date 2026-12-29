@@ -51,6 +51,7 @@ export function SubscriptionDetails({ subscription, onRemoved }: { subscription:
       onRemoved();
       toast.success(`${name} supprimé`);
     },
+    id,
   );
 
   if (editing) return <SubscriptionForm subscription={subscription} onSaved={() => setEditing(false)} />;

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.2.1
+
+- Le démarrage de l'API ne contacte plus le registre npm : il fonctionne sans Internet.
+- La rotation des sauvegardes ne dépend plus d'une option absente de certaines versions de BusyBox.
+- Une suppression ne déclenche plus de requête vers l'abonnement supprimé.
+
 ## 0.2.0
 
 - Abonnements : ajout, modification, archivage, suppression, recherche et filtre.
