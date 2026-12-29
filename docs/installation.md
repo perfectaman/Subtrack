@@ -19,7 +19,7 @@ Sur le même réseau, ouvrez `http://ADRESSE-DU-SERVEUR:3000`. En HTTP, le mot d
 
 Pour un accès hors de chez vous, n'ouvrez pas le port 3000 sur Internet. Deux solutions :
 
-- **Réseau privé** (WireGuard, Tailscale) : aucun port n'est exposé publiquement.
+- **Réseau privé** (WireGuard, Tailscale) : aucun port n'est exposé publiquement. C'est la solution conseillée, décrite dans [Accès depuis l'iPhone](acces-iphone.md).
 - **Proxy inverse HTTPS** (Caddy, Traefik, Nginx) devant `127.0.0.1:3000`. Mettez alors `WEB_BIND=127.0.0.1` et `COOKIE_SECURE=true` dans `.env`, puis relancez `docker compose up -d`.
 
 ## Sauvegardes

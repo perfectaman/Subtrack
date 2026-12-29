@@ -7,6 +7,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: { default: 'SubTrack', template: '%s | SubTrack' },
   description: "Gestionnaire personnel d'abonnements et de finances",
+  appleWebApp: { capable: true, title: 'SubTrack', statusBarStyle: 'default' },
   robots: { index: false, follow: false },
 };
 

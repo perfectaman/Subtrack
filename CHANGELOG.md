@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.3.1
+
+- Accès privé depuis un téléphone avec Tailscale : `activer-iphone.cmd` et guide.
+- SubTrack s'installe sur l'écran d'accueil d'un téléphone.
+
 ## 0.3.0
 
 - Revenus récurrents et ponctuels, montants nets ou bruts, horaires variables.

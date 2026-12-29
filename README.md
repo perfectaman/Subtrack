@@ -43,6 +43,7 @@ La suite est dans le [guide d'installation](docs/installation.md) : accès depui
 ## Documentation
 
 - [Installation](docs/installation.md)
+- [Accès depuis l'iPhone](docs/acces-iphone.md)
 - [Configuration](docs/configuration.md)
 - [Architecture](docs/architecture.md)
 - [Développement et tests](docs/developpement.md)
