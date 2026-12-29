@@ -2,27 +2,26 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { LoadError } from '@/components/load-error';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Input, Select } from '@/components/ui/field';
 import { formatDate, formatMoney } from '@/lib/format';
+import { frequencyLabel } from '@/lib/recurrence';
 import {
   CATEGORIES,
-  frequencyLabel,
   STATUSES,
   subscriptionQuery,
   subscriptionsQuery,
   type Subscription,
 } from '@/lib/subscriptions';
+import { usePanel } from '@/lib/use-panel';
 import { cn } from '@/lib/utils';
 import { StatusBadge } from './status-badge';
 import { SubscriptionDetails } from './subscription-details';
 import { SubscriptionForm } from './subscription-form';
 
-const PATH = '/abonnements';
 const NEW = 'nouveau';
 
 const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -90,12 +89,7 @@ function SubscriptionTable({ items, onOpen }: { items: Subscription[]; onOpen: (
 }
 
 export function SubscriptionsPage() {
-  const router = useRouter();
-  // Le panneau ouvert vit dans l'adresse : le bouton Retour du téléphone le ferme.
-  const opened = useSearchParams().get('ouvert');
-  const open = (id: string) => router.push(`${PATH}?ouvert=${id}`, { scroll: false });
-  const close = () => router.replace(PATH, { scroll: false });
-
+  const { opened, open, close } = usePanel();
   const [archived, setArchived] = useState(false);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');

@@ -1,15 +1,16 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { MoneyDto } from '../common/money.js';
 import { SubscriptionCategory } from '../generated/prisma/enums.js';
 
-export class MoneyDto {
-  @ApiProperty() currency: string;
-  @ApiProperty({ example: '42.50' }) amount: string;
-}
+export const DUE_KINDS = ['subscription', 'expense', 'income'] as const;
+export type DueKind = (typeof DUE_KINDS)[number];
 
-export class DuePaymentDto extends MoneyDto {
-  @ApiProperty() subscriptionId: string;
+export class DueItemDto extends MoneyDto {
+  @ApiProperty({ enum: DUE_KINDS }) kind: DueKind;
+  @ApiProperty({ description: "Identifiant de l'abonnement, de la dépense récurrente ou de la source" }) id: string;
   @ApiProperty() name: string;
   @ApiProperty({ format: 'date' }) date: string;
+  @ApiProperty({ description: 'Seul le montant brut du revenu est connu' }) isGross: boolean;
 }
 
 export class CategoryCostDto {
@@ -22,18 +23,32 @@ export class ForecastMonthDto {
   @ApiProperty({ type: [MoneyDto] }) total: MoneyDto[];
 }
 
-export class DashboardDto {
-  @ApiProperty({ format: 'date' }) today: string;
+export class SubscriptionSummaryDto {
   @ApiProperty() activeCount: number;
   @ApiProperty() upcomingCount: number;
   @ApiProperty() unusedCount: number;
-  @ApiProperty({ type: [MoneyDto], description: 'Abonnements actifs' }) monthlyCost: MoneyDto[];
-  @ApiProperty({ type: [MoneyDto], description: 'Abonnements actifs' }) annualCost: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto] }) monthlyCost: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto] }) annualCost: MoneyDto[];
   @ApiProperty({ type: [MoneyDto], description: 'Actifs déclarés inutilisés' }) unusedMonthlyCost: MoneyDto[];
   @ApiProperty({ type: [CategoryCostDto] }) byCategory: CategoryCostDto[];
-  @ApiProperty({ type: [MoneyDto], description: 'Réel : paiements confirmés ce mois-ci' }) paidThisMonth: MoneyDto[];
-  @ApiProperty({ type: [MoneyDto], description: 'Prévision : échéances non confirmées du mois' }) expectedThisMonth: MoneyDto[];
-  @ApiProperty({ type: [DuePaymentDto], description: 'Échéances arrivées, à confirmer' }) toConfirm: DuePaymentDto[];
-  @ApiProperty({ type: [DuePaymentDto], description: 'Prévision : 30 prochains jours' }) next30Days: DuePaymentDto[];
-  @ApiProperty({ type: [ForecastMonthDto], description: 'Prévision : 12 prochains mois complets' }) forecast: ForecastMonthDto[];
+}
+
+export class MonthSummaryDto {
+  @ApiProperty({ type: [MoneyDto], description: 'Réel' }) received: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto], description: 'Prévision nette' }) incomeExpected: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto], description: 'Réel, abonnements compris' }) spent: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto], description: 'Prévision, abonnements compris' }) spendingExpected: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto], description: 'Réel : reçu moins dépensé' }) balance: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto], description: 'Réel et prévisions du mois' }) projectedBalance: MoneyDto[];
+}
+
+export class DashboardDto {
+  @ApiProperty({ format: 'date' }) today: string;
+  @ApiProperty({ description: 'Vrai tant que rien n’a été enregistré' }) isEmpty: boolean;
+  @ApiProperty({ type: MonthSummaryDto }) month: MonthSummaryDto;
+  @ApiProperty({ type: SubscriptionSummaryDto }) subscriptions: SubscriptionSummaryDto;
+  @ApiProperty({ type: [DueItemDto], description: 'Échéances arrivées, à confirmer' }) toConfirm: DueItemDto[];
+  @ApiProperty({ type: [DueItemDto], description: 'Prévision : 30 prochains jours' }) next30Days: DueItemDto[];
+  @ApiProperty({ type: [ForecastMonthDto], description: 'Prévision des dépenses récurrentes, 12 prochains mois complets' })
+  forecast: ForecastMonthDto[];
 }

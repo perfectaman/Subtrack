@@ -6,24 +6,43 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Field, FormError, Input } from '@/components/ui/field';
 import { api } from '@/lib/api';
+import type { DueItem } from '@/lib/dashboard';
 import { formatDate, localToday } from '@/lib/format';
-import { useSubscriptionMutation, type DuePayment } from '@/lib/subscriptions';
+import { useSave } from '@/lib/use-save';
 
-/** Transforme une échéance prévue en paiement réel, ou la passe si rien n'a été prélevé. */
-export function SettleDue({ due }: { due: DuePayment }) {
+const PATHS = { subscription: '/subscriptions', expense: '/expenses/recurring', income: '/incomes/sources' };
+
+const OUTGOING = {
+  amount: 'Montant payé',
+  date: 'Date du paiement',
+  submit: 'Enregistrer le paiement',
+  done: 'Paiement enregistré',
+  skip: 'Aucun prélèvement',
+};
+const INCOMING = {
+  amount: 'Montant reçu',
+  date: 'Date de réception',
+  submit: 'Enregistrer le revenu',
+  done: 'Revenu enregistré',
+  skip: 'Rien reçu',
+};
+
+/** Transforme une échéance prévue en montant réel, ou la passe s'il ne s'est rien produit. */
+export function SettleDue({ due }: { due: DueItem }) {
   const [open, setOpen] = useState(false);
-  const path = `/subscriptions/${due.subscriptionId}`;
+  const labels = due.kind === 'income' ? INCOMING : OUTGOING;
+  const path = `${PATHS[due.kind]}/${due.id}`;
   const done = (message: string) => () => {
     setOpen(false);
-    toast.success(message);
+    toast.success(`${message} : ${due.name}`);
   };
-  const confirm = useSubscriptionMutation(
+  const confirm = useSave(
     (body: Record<string, FormDataEntryValue>) => api<void>(`${path}/confirm-due`, { method: 'POST', body }),
-    done(`Paiement enregistré : ${due.name}`),
+    done(labels.done),
   );
-  const skip = useSubscriptionMutation(
+  const skip = useSave(
     () => api<void>(`${path}/skip-due`, { method: 'POST', body: { dueDate: due.date } }),
-    done(`Échéance passée sans paiement : ${due.name}`),
+    done('Échéance passée'),
   );
   const pending = confirm.isPending || skip.isPending;
 
@@ -40,20 +59,28 @@ export function SettleDue({ due }: { due: DuePayment }) {
       <DialogContent title={due.name} description={`Échéance du ${formatDate(due.date)}. Vérifiez le montant sur votre relevé.`}>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <Field label={`Montant payé (${due.currency})`}>
-              <Input name="amount" inputMode="decimal" required defaultValue={due.amount.replace('.', ',')} />
+            <Field
+              label={`${labels.amount} (${due.currency})`}
+              hint={due.isGross ? 'Le montant net déposé, pas le montant brut.' : undefined}
+            >
+              <Input
+                name="amount"
+                inputMode="decimal"
+                required
+                defaultValue={due.isGross ? '' : due.amount.replace('.', ',')}
+              />
             </Field>
-            <Field label="Date du paiement">
-              <Input name="paidOn" type="date" required defaultValue={due.date} max={localToday()} />
+            <Field label={labels.date}>
+              <Input name="settledOn" type="date" required defaultValue={due.date} max={localToday()} />
             </Field>
           </div>
           <FormError error={confirm.error ?? skip.error} />
           <div className="flex flex-col gap-2 sm:flex-row-reverse">
             <Button type="submit" disabled={pending}>
-              Enregistrer le paiement
+              {labels.submit}
             </Button>
             <Button variant="outline" type="button" disabled={pending} onClick={() => skip.mutate()}>
-              Aucun prélèvement
+              {labels.skip}
             </Button>
           </div>
         </form>

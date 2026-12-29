@@ -3,21 +3,20 @@
 import { ExternalLink } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { SettleDue } from '@/components/settle-due';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { FormError } from '@/components/ui/field';
 import { api } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
+import { frequencyLabel, PAYMENT_METHODS } from '@/lib/recurrence';
 import {
   CATEGORIES,
-  frequencyLabel,
-  PAYMENT_METHODS,
   USAGES,
-  useSubscriptionMutation,
   type SubscriptionDetails as Details,
 } from '@/lib/subscriptions';
+import { useSave } from '@/lib/use-save';
 import { PaymentHistory } from './payment-history';
-import { SettleDue } from './settle-due';
 import { SubscriptionForm } from './subscription-form';
 import { StatusBadge } from './status-badge';
 
@@ -38,14 +37,14 @@ export function SubscriptionDetails({ subscription, onRemoved }: { subscription:
   const { id, name, archived, currency, paymentMethod, paymentLabel, nextPaymentDate } = subscription;
   const path = `/subscriptions/${id}`;
 
-  const archive = useSubscriptionMutation(
+  const archive = useSave(
     () => api<void>(`${path}/${archived ? 'restore' : 'archive'}`, { method: 'POST' }),
     () => {
       onRemoved();
       toast.success(archived ? `${name} désarchivé` : `${name} archivé`);
     },
   );
-  const remove = useSubscriptionMutation(
+  const remove = useSave(
     () => api<void>(path, { method: 'DELETE' }),
     () => {
       onRemoved();
@@ -69,7 +68,7 @@ export function SubscriptionDetails({ subscription, onRemoved }: { subscription:
       {subscription.isDue && nextPaymentDate && (
         <div className="mt-4 flex items-center justify-between gap-3 rounded-md bg-attention-soft px-4 py-3 text-sm">
           <span>Échéance du {formatDate(nextPaymentDate)} à confirmer</span>
-          <SettleDue due={{ subscriptionId: id, name, currency, amount: subscription.price, date: nextPaymentDate }} />
+          <SettleDue due={{ kind: 'subscription', id, name, currency, amount: subscription.price, date: nextPaymentDate, isGross: false }} />
         </div>
       )}
 

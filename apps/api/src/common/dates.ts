@@ -6,6 +6,8 @@ const DAY_MS = 86_400_000;
 /** Les colonnes DATE de PostgreSQL sont lues comme minuit UTC. */
 export const toIsoDate = (date: Date): IsoDate => date.toISOString().slice(0, 10);
 export const fromIsoDate = (date: IsoDate): Date => new Date(`${date}T00:00:00.000Z`);
+export const optionalIsoDate = (date: Date | null) => (date ? toIsoDate(date) : null);
+export const optionalDate = (date: IsoDate | null | undefined) => (date ? fromIsoDate(date) : null);
 
 export const addDays = (date: IsoDate, days: number): IsoDate =>
   toIsoDate(new Date(fromIsoDate(date).getTime() + days * DAY_MS));
@@ -36,3 +38,13 @@ export function todayIn(timezone: string, now = new Date()): IsoDate {
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
+
+export interface MonthRange {
+  start: IsoDate;
+  end: IsoDate;
+}
+
+export const monthOf = (date: IsoDate): MonthRange => ({ start: startOfMonth(date), end: endOfMonth(date) });
+
+/** Filtre Prisma pour une colonne DATE comprise dans le mois. */
+export const withinMonth = ({ start, end }: MonthRange) => ({ gte: fromIsoDate(start), lte: fromIsoDate(end) });

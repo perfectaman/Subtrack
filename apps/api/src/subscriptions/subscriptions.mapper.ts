@@ -1,20 +1,16 @@
-import { toIsoDate, type IsoDate } from '../common/dates.js';
+import { optionalIsoDate, toIsoDate, type IsoDate } from '../common/dates.js';
 import { formatAmount } from '../common/money.js';
+import { annualAmount, monthlyAmount, type DueSchedule, type RecurrenceInterval } from '../common/recurrence.js';
 import type { Subscription, SubscriptionPayment } from '../generated/prisma/client.js';
-import { annualCost, monthlyCost, type BillingInterval, type BillingSchedule } from './billing.js';
 import type { PaymentDto, SubscriptionDto } from './subscriptions.dto.js';
 
-const optionalIsoDate = (date: Date | null) => (date ? toIsoDate(date) : null);
-
-export const intervalOf = (subscription: Subscription): BillingInterval => ({
+export const intervalOf = (subscription: Subscription): RecurrenceInterval => ({
   unit: subscription.intervalUnit,
   count: subscription.intervalCount,
 });
 
 /** Calendrier de facturation, ou null si aucun prélèvement n'est attendu. */
-export function scheduleOf(
-  subscription: Subscription,
-): (BillingSchedule & { next: IsoDate }) | null {
+export function scheduleOf(subscription: Subscription): DueSchedule | null {
   const { status, nextPaymentDate, anchorDate } = subscription;
   if (status !== 'ACTIVE' && status !== 'UPCOMING') return null;
   if (!nextPaymentDate) return null;
@@ -43,8 +39,8 @@ export function toSubscriptionDto(subscription: Subscription, today: IsoDate): S
     currency: subscription.currency,
     intervalUnit: subscription.intervalUnit,
     intervalCount: subscription.intervalCount,
-    monthlyCost: formatAmount(monthlyCost(subscription.price, interval)),
-    annualCost: formatAmount(annualCost(subscription.price, interval)),
+    monthlyCost: formatAmount(monthlyAmount(subscription.price, interval)),
+    annualCost: formatAmount(annualAmount(subscription.price, interval)),
     status: subscription.status,
     usage: subscription.usage,
     isDue: !subscription.archivedAt && next !== undefined && next <= today,

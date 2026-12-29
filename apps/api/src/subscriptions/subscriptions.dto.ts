@@ -1,21 +1,17 @@
-import { applyDecorators } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { IsOptional, IsUrl, MaxLength } from 'class-validator';
 import {
-  IsEnum,
-  IsIn,
-  IsInt,
-  IsISO8601,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUrl,
-  Matches,
-  Max,
-  MaxLength,
-  Min,
-} from 'class-validator';
-import { CURRENCIES, type Currency } from '../common/money.js';
+  IsAmount,
+  IsCalendarDate,
+  IsKnown,
+  IsName,
+  IsOptionalCalendarDate,
+  IsOptionalPaymentLabel,
+  IsOptionalPaymentMethod,
+  IsOptionalText,
+  mapString,
+  RecurrenceInputDto,
+} from '../common/validation.js';
 import {
   IntervalUnit,
   PaymentMethod,
@@ -24,66 +20,20 @@ import {
   UsageLevel,
 } from '../generated/prisma/enums.js';
 
-const mapString = (map: (value: string) => string | null) =>
-  Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? map(value.trim()) : value));
-
-const emptyToNull = (value: string) => value || null;
-
-const IsCalendarDate = (label: string) =>
-  applyDecorators(
-    ApiProperty({ type: String, example: '2027-01-15', format: 'date' }),
-    Matches(/^\d{4}-\d{2}-\d{2}$/, { message: `${label} : format attendu AAAA-MM-JJ.` }),
-    IsISO8601({ strict: true }, { message: `${label} : cette date n'existe pas.` }),
-  );
-
-const IsOptionalCalendarDate = (label: string) =>
-  applyDecorators(mapString(emptyToNull), IsOptional(), IsCalendarDate(label), ApiPropertyOptional({ type: String, nullable: true }));
-
-/** Montant en texte pour éviter les erreurs d'arrondi. Accepte la virgule décimale. */
-const IsAmount = (label: string) =>
-  applyDecorators(
-    ApiProperty({ example: '16.99' }),
-    mapString((value) => value.replace(/\s/g, '').replace(',', '.')),
-    Matches(/^\d{1,8}(\.\d{1,2})?$/, {
-      message: `${label} : montant positif avec deux décimales au plus, par exemple 16,99.`,
-    }),
-  );
-
-export class SaveSubscriptionDto {
-  @ApiProperty({ maxLength: 120, example: 'Netflix' })
-  @mapString((value) => value)
-  @IsString()
-  @IsNotEmpty({ message: 'Le nom du fournisseur est obligatoire.' })
-  @MaxLength(120)
+export class SaveSubscriptionDto extends RecurrenceInputDto {
+  @IsName('Le nom du fournisseur est obligatoire.')
   name: string;
 
-  @ApiProperty({ enum: SubscriptionCategory, enumName: 'SubscriptionCategory' })
-  @IsEnum(SubscriptionCategory, { message: 'Catégorie inconnue.' })
+  @IsKnown(SubscriptionCategory, 'SubscriptionCategory', 'Catégorie inconnue.')
   category: SubscriptionCategory;
 
   @IsAmount('Prix')
   price: string;
 
-  @ApiProperty({ enum: CURRENCIES })
-  @IsIn(CURRENCIES, { message: 'Devise non prise en charge.' })
-  currency: Currency;
-
-  @ApiProperty({ enum: IntervalUnit, enumName: 'IntervalUnit' })
-  @IsEnum(IntervalUnit, { message: 'Fréquence inconnue.' })
-  intervalUnit: IntervalUnit;
-
-  @ApiProperty({ type: 'integer', minimum: 1, maximum: 366 })
-  @IsInt({ message: "L'intervalle doit être un nombre entier." })
-  @Min(1, { message: "L'intervalle doit être d'au moins 1." })
-  @Max(366, { message: "L'intervalle ne peut pas dépasser 366." })
-  intervalCount: number;
-
-  @ApiProperty({ enum: SubscriptionStatus, enumName: 'SubscriptionStatus' })
-  @IsEnum(SubscriptionStatus, { message: 'Statut inconnu.' })
+  @IsKnown(SubscriptionStatus, 'SubscriptionStatus', 'Statut inconnu.')
   status: SubscriptionStatus;
 
-  @ApiProperty({ enum: UsageLevel, enumName: 'UsageLevel' })
-  @IsEnum(UsageLevel, { message: "Niveau d'utilisation inconnu." })
+  @IsKnown(UsageLevel, 'UsageLevel', "Niveau d'utilisation inconnu.")
   usage: UsageLevel;
 
   @IsOptionalCalendarDate('Prochain prélèvement')
@@ -98,20 +48,10 @@ export class SaveSubscriptionDto {
   @IsOptionalCalendarDate("Fin de l'accès")
   endDate?: string | null;
 
-  @ApiPropertyOptional({ enum: PaymentMethod, enumName: 'PaymentMethod', nullable: true })
-  @mapString(emptyToNull)
-  @IsOptional()
-  @IsEnum(PaymentMethod, { message: 'Moyen de paiement inconnu.' })
+  @IsOptionalPaymentMethod()
   paymentMethod?: PaymentMethod | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 60, example: 'Visa perso' })
-  @mapString(emptyToNull)
-  @IsOptional()
-  @IsString()
-  @MaxLength(60)
-  @Matches(/^(?!.*(?:\d[ -]?){8})/, {
-    message: "N'enregistrez jamais un numéro de carte ou de compte. Utilisez un repère comme « Visa perso ».",
-  })
+  @IsOptionalPaymentLabel()
   paymentLabel?: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true, example: 'https://www.netflix.com' })
@@ -124,11 +64,7 @@ export class SaveSubscriptionDto {
   @MaxLength(500)
   url?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 2000 })
-  @mapString(emptyToNull)
-  @IsOptional()
-  @IsString()
-  @MaxLength(2000, { message: 'Les notes ne peuvent pas dépasser 2000 caractères.' })
+  @IsOptionalText(2000, 'Notes')
   notes?: string | null;
 }
 
@@ -138,17 +74,6 @@ export class PaymentInputDto {
 
   @IsCalendarDate('Date du paiement')
   paidOn: string;
-}
-
-export class SettleDueDto {
-  /** Échéance affichée à l'utilisateur : empêche de traiter deux fois la même. */
-  @IsCalendarDate('Échéance')
-  dueDate: string;
-}
-
-export class ConfirmDueDto extends PaymentInputDto {
-  @IsCalendarDate('Échéance')
-  dueDate: string;
 }
 
 export class PaymentDto {

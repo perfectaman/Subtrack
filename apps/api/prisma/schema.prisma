@@ -10,15 +10,19 @@ datasource db {
 /// Propriétaire de l'instance. SubTrack est mono-utilisateur : `ownerSlot`
 /// (unique, toujours 1) empêche la base d'accepter un second compte.
 model User {
-  id            String         @id @default(uuid(7)) @db.Uuid
-  ownerSlot     Int            @unique @default(1)
-  displayName   String         @db.VarChar(80)
-  email         String         @unique @db.VarChar(254)
-  passwordHash  String
-  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
-  sessions      Session[]
-  subscriptions Subscription[]
+  id                String             @id @default(uuid(7)) @db.Uuid
+  ownerSlot         Int                @unique @default(1)
+  displayName       String             @db.VarChar(80)
+  email             String             @unique @db.VarChar(254)
+  passwordHash      String
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  sessions          Session[]
+  subscriptions     Subscription[]
+  incomeSources     IncomeSource[]
+  incomeReceipts    IncomeReceipt[]
+  recurringExpenses RecurringExpense[]
+  expenses          Expense[]
 }
 
 /// Seule l'empreinte SHA-256 du jeton est conservée, jamais le jeton.
@@ -127,4 +131,137 @@ model SubscriptionPayment {
   subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
   @@unique([subscriptionId, paidOn])
+}
+
+enum RecurringStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum IncomeType {
+  SALARY
+  SECONDARY
+  BENEFIT
+  OCCASIONAL
+  OTHER
+}
+
+enum AmountKind {
+  NET
+  GROSS
+}
+
+enum ExpenseCategory {
+  RENT
+  ELECTRICITY
+  INTERNET
+  PHONE
+  INSURANCE
+  GROCERIES
+  TRANSPORT
+  FUEL
+  CAR
+  HEALTH
+  FAMILY
+  LEISURE
+  DEBT
+  OTHER
+}
+
+enum ExpenseNature {
+  FIXED
+  VARIABLE
+}
+
+/// Revenu attendu à intervalle régulier. C'est une prévision.
+model IncomeSource {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  userId         String          @db.Uuid
+  name           String          @db.VarChar(120)
+  type           IncomeType
+  payer          String?         @db.VarChar(120)
+  amount         Decimal         @db.Decimal(10, 2)
+  amountKind     AmountKind
+  /// Horaires variables : le montant déclaré n'est qu'un point de départ.
+  variableAmount Boolean         @default(false)
+  currency       String          @default("CAD") @db.Char(3)
+  intervalUnit   IntervalUnit
+  intervalCount  Int
+  nextDate       DateTime?       @db.Date
+  anchorDate     DateTime?       @db.Date
+  status         RecurringStatus
+  notes          String?         @db.VarChar(2000)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  receipts       IncomeReceipt[]
+
+  @@index([userId])
+}
+
+/// Somme réellement reçue. Survit à la suppression de sa source.
+model IncomeReceipt {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  userId     String        @db.Uuid
+  sourceId   String?       @db.Uuid
+  name       String        @db.VarChar(120)
+  type       IncomeType
+  amount     Decimal       @db.Decimal(10, 2)
+  currency   String        @db.Char(3)
+  receivedOn DateTime      @db.Date
+  notes      String?       @db.VarChar(2000)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source     IncomeSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, receivedOn])
+  @@index([sourceId, receivedOn])
+}
+
+/// Dépense attendue à intervalle régulier. C'est une prévision.
+model RecurringExpense {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  userId        String          @db.Uuid
+  name          String          @db.VarChar(120)
+  category      ExpenseCategory
+  nature        ExpenseNature
+  amount        Decimal         @db.Decimal(10, 2)
+  currency      String          @default("CAD") @db.Char(3)
+  intervalUnit  IntervalUnit
+  intervalCount Int
+  nextDate      DateTime?       @db.Date
+  anchorDate    DateTime?       @db.Date
+  status        RecurringStatus
+  paymentMethod PaymentMethod?
+  paymentLabel  String?         @db.VarChar(60)
+  notes         String?         @db.VarChar(2000)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses      Expense[]
+
+  @@index([userId])
+}
+
+/// Dépense réellement effectuée. Survit à la suppression de sa récurrence.
+model Expense {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  userId        String            @db.Uuid
+  recurringId   String?           @db.Uuid
+  name          String            @db.VarChar(120)
+  category      ExpenseCategory
+  nature        ExpenseNature
+  amount        Decimal           @db.Decimal(10, 2)
+  currency      String            @db.Char(3)
+  spentOn       DateTime          @db.Date
+  paymentMethod PaymentMethod?
+  paymentLabel  String?           @db.VarChar(60)
+  notes         String?           @db.VarChar(2000)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recurring     RecurringExpense? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+
+  @@index([userId, spentOn])
+  @@index([recurringId])
 }

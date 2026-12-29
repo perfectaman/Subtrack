@@ -35,7 +35,7 @@ describe('Abonnements', () => {
   const create = async (overrides?: Record<string, unknown>) =>
     (await owner.post('/api/subscriptions').send(input(overrides)).expect(201)).body;
 
-  it.each(['/api/subscriptions', '/api/dashboard', '/api/export'])('exige une session pour %s', async (path) => {
+  it.each(['/api/subscriptions', '/api/incomes', '/api/expenses', '/api/dashboard', '/api/export'])('exige une session pour %s', async (path) => {
     await client(app).get(path).expect(401);
   });
 
@@ -88,7 +88,7 @@ describe('Abonnements', () => {
   it("confirme une échéance une seule fois et conserve le jour d'origine", async () => {
     const { id } = await create({ nextPaymentDate: '2026-01-31', status: 'UPCOMING' });
     const confirm = (dueDate: string) =>
-      owner.post(`/api/subscriptions/${id}/confirm-due`).send({ dueDate, amount: '11.50', paidOn: dueDate });
+      owner.post(`/api/subscriptions/${id}/confirm-due`).send({ dueDate, amount: '11.50', settledOn: dueDate });
 
     const results = await Promise.all([confirm('2026-01-31'), confirm('2026-01-31')]);
     expect(results.map((r) => r.status).sort()).toEqual([204, 409]);
@@ -107,7 +107,7 @@ describe('Abonnements', () => {
     await owner.post(`/api/subscriptions/${id}/payments`).send({ amount: '10', paidOn: today }).expect(204);
     await owner
       .post(`/api/subscriptions/${id}/confirm-due`)
-      .send({ dueDate: today, amount: '10', paidOn: today })
+      .send({ dueDate: today, amount: '10', settledOn: today })
       .expect(409);
     expect((await owner.get(`/api/subscriptions/${id}`)).body.nextPaymentDate).toBe(today);
   });
@@ -144,15 +144,17 @@ describe('Abonnements', () => {
     const usd = (amount: string) => ({ currency: 'USD', amount });
     expect(before).toMatchObject({
       today,
-      activeCount: 3,
-      upcomingCount: 1,
-      unusedCount: 1,
-      monthlyCost: [cad('20.00'), usd('20.00')],
-      annualCost: [cad('240.00'), usd('240.00')],
-      unusedMonthlyCost: [cad('10.00')],
-      paidThisMonth: [cad('0.00')],
-      expectedThisMonth: [cad('10.00')],
-      toConfirm: [{ name: 'Service de test', date: today, amount: '10.00' }],
+      isEmpty: false,
+      subscriptions: {
+        activeCount: 3,
+        upcomingCount: 1,
+        unusedCount: 1,
+        monthlyCost: [cad('20.00'), usd('20.00')],
+        annualCost: [cad('240.00'), usd('240.00')],
+        unusedMonthlyCost: [cad('10.00')],
+      },
+      month: { spent: [cad('0.00')], spendingExpected: [cad('10.00')] },
+      toConfirm: [{ kind: 'subscription', name: 'Service de test', date: today, amount: '10.00' }],
     });
     expect(before.forecast).toHaveLength(12);
     expect(before.forecast[0]).toEqual({ month: nextMonth.slice(0, 7), total: [cad('137.00'), usd('20.00')] });
@@ -160,10 +162,13 @@ describe('Abonnements', () => {
 
     await owner
       .post(`/api/subscriptions/${paid.id}/confirm-due`)
-      .send({ dueDate: today, amount: '12.34', paidOn: today })
+      .send({ dueDate: today, amount: '12.34', settledOn: today })
       .expect(204);
     const after = (await owner.get('/api/dashboard')).body;
-    expect(after).toMatchObject({ paidThisMonth: [cad('12.34')], expectedThisMonth: [cad('0.00')], toConfirm: [] });
+    expect(after).toMatchObject({
+      month: { spent: [cad('12.34')], spendingExpected: [cad('0.00')], balance: [cad('-12.34')] },
+      toConfirm: [],
+    });
     expect(after.next30Days.every(({ date }: { date: string }) => date > today)).toBe(true);
   });
 

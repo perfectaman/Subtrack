@@ -16,9 +16,11 @@ Le navigateur ne parle qu'à `web`, qui relaie `/api` vers `api`. Une seule orig
 | Dossier | Contenu |
 | --- | --- |
 | `apps/api/src/auth` | Compte unique, sessions, garde globale |
-| `apps/api/src/subscriptions` | Abonnements et paiements. `billing.ts` contient les calculs, sans accès à la base |
+| `apps/api/src/subscriptions` | Abonnements et paiements |
+| `apps/api/src/incomes` | Revenus récurrents, sommes reçues et estimation |
+| `apps/api/src/expenses` | Dépenses récurrentes et réelles, abonnements compris |
 | `apps/api/src/dashboard` | Indicateurs et prévisions |
-| `apps/api/src/common` | Dates civiles et montants |
+| `apps/api/src/common` | Dates, montants, récurrence, confirmation d'échéance et validations partagées |
 | `apps/api/prisma` | Schéma et migrations |
 | `apps/web/src/app` | Routes |
 | `apps/web/src/components` | Interface, `ui/` pour les composants de base |
@@ -32,6 +34,8 @@ Pour livrer un module prévu : créer sa route dans `app/(app)`, puis retirer so
 - **Dates** : une échéance est une date civile (`DATE`, `AAAA-MM-JJ`), sans heure ni fuseau.
 - **Échéances** : toujours calculées depuis `anchorDate`, pour ne pas dériver après un mois court.
 - **Confirmation d'une échéance** : le client renvoie la date affichée. La mise à jour est conditionnelle, donc un double clic ne crée qu'un paiement.
+- **Prévision et réel** : deux tables distinctes (`RecurringExpense` et `Expense`, `IncomeSource` et `IncomeReceipt`). Supprimer une récurrence garde l'historique réel.
+- **Abonnements dans les dépenses** : leurs paiements sont ajoutés à la lecture, sans être copiés.
 - **Modification par `PUT`** : le formulaire envoie toujours l'objet entier, ce qui garde les règles entre champs au même endroit.
 - **Prisma 7** : Prisma 8 change en profondeur les API et les migrations. La migration sera évaluée séparément.
 

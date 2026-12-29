@@ -22,6 +22,15 @@ export function formatDate(date: string, options: Intl.DateTimeFormatOptions = {
 
 export const formatShortDate = (date: string) => formatDate(date, { day: 'numeric', month: 'short' });
 
+/** « janvier 2027 » pour « 2027-01 ». */
+export const formatMonth = (month: string) => formatDate(`${month}-01`, { month: 'long', year: 'numeric' });
+
+export function shiftMonth(month: string, offset: number): string {
+  const date = parse(`${month}-01`);
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  return date.toISOString().slice(0, 7);
+}
+
 export function addDays(date: string, days: number): string {
   return new Date(parse(date).getTime() + days * 86_400_000).toISOString().slice(0, 10);
 }

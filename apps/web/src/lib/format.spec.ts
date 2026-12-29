@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, formatDate, formatMoney, localToday, relativeDay, visibleTotals } from './format';
+import { addDays, formatDate, formatMoney, localToday, relativeDay, shiftMonth, visibleTotals } from './format';
 
 const spaces = (text: string) => text.replace(/\s/g, ' ');
 
@@ -19,6 +19,11 @@ describe('format', () => {
     expect(formatDate('2027-01-01')).toBe('1 janvier 2027');
     expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
     expect(localToday(new Date(2027, 0, 5, 23, 59))).toBe('2027-01-05');
+  });
+
+  it('change de mois en passant les années', () => {
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftMonth('2027-01', -1)).toBe('2026-12');
   });
 
   it("exprime l'écart en jours", () => {

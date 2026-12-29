@@ -13,12 +13,11 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiCreatedResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/session.js';
+import { ConfirmDueDto, SettleDueDto } from '../common/validation.js';
 import type { User } from '../generated/prisma/client.js';
 import {
-  ConfirmDueDto,
   PaymentInputDto,
   SaveSubscriptionDto,
-  SettleDueDto,
   SubscriptionDetailsDto,
   SubscriptionDto,
 } from './subscriptions.dto.js';

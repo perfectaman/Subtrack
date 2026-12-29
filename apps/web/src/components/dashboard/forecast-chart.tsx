@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatDate, formatMoney } from '@/lib/format';
-import type { DashboardData } from '@/lib/subscriptions';
+import type { DashboardData } from '@/lib/dashboard';
 import { Totals } from '@/components/money';
 
 const cad = (amount: number) => formatMoney({ amount: String(amount), currency: 'CAD' });
@@ -14,14 +14,14 @@ export function ForecastChart({ forecast }: { forecast: DashboardData['forecast'
 
   return (
     <section className="flex flex-col rounded-lg border bg-card px-5 pt-4 pb-5">
-      <h2>Prévision sur 12 mois</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">Abonnements actifs et à venir, en dollars canadiens</p>
+      <h2>Dépenses prévues sur 12 mois</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">Abonnements et dépenses récurrentes, en dollars canadiens</p>
       <div className="mt-5 h-60 sm:h-64">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} accessibilityLayer>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="month" {...axis} minTickGap={8} tickFormatter={(month: string) => formatDate(`${month}-01`, { month: 'short' })} />
-            <YAxis {...axis} width={48} allowDecimals={false} tickFormatter={(value: number) => `${value.toLocaleString('fr-CA')} $`} />
+            <YAxis {...axis} width={60} allowDecimals={false} tickFormatter={(value: number) => `${value.toLocaleString('fr-CA')}\u00a0$`} />
             <Tooltip
               cursor={{ fill: 'var(--muted)' }}
               isAnimationActive={false}

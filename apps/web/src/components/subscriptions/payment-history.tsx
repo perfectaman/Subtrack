@@ -7,19 +7,20 @@ import { Button } from '@/components/ui/button';
 import { Field, FormError, Input } from '@/components/ui/field';
 import { api } from '@/lib/api';
 import { formatDate, formatMoney, localToday } from '@/lib/format';
-import { useSubscriptionMutation, type SubscriptionDetails } from '@/lib/subscriptions';
+import { type SubscriptionDetails } from '@/lib/subscriptions';
+import { useSave } from '@/lib/use-save';
 
 export function PaymentHistory({ subscription }: { subscription: SubscriptionDetails }) {
   const [adding, setAdding] = useState(false);
   const path = `/subscriptions/${subscription.id}/payments`;
-  const add = useSubscriptionMutation(
+  const add = useSave(
     (body: Record<string, FormDataEntryValue>) => api<void>(path, { method: 'POST', body }),
     () => {
       setAdding(false);
       toast.success('Paiement ajouté');
     },
   );
-  const remove = useSubscriptionMutation(
+  const remove = useSave(
     (id: string) => api<void>(`${path}/${id}`, { method: 'DELETE' }),
     () => toast.success('Paiement retiré'),
   );

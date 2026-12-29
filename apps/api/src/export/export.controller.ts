@@ -15,18 +15,30 @@ export class ExportController {
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Télécharge toutes les données au format JSON, sans mot de passe ni session' })
   async export(@CurrentUser() { id, displayName, email, createdAt }: User) {
-    const subscriptions = await this.prisma.subscription.findMany({
-      where: { userId: id },
-      omit: { userId: true },
-      include: { payments: { omit: { subscriptionId: true }, orderBy: { paidOn: 'asc' } } },
-      orderBy: { createdAt: 'asc' },
-    });
+    const where = { userId: id };
+    const omit = { userId: true } as const;
+    const [subscriptions, incomeSources, incomeReceipts, recurringExpenses, expenses] = await Promise.all([
+      this.prisma.subscription.findMany({
+        where,
+        omit,
+        include: { payments: { omit: { subscriptionId: true }, orderBy: { paidOn: 'asc' } } },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.incomeSource.findMany({ where, omit, orderBy: { createdAt: 'asc' } }),
+      this.prisma.incomeReceipt.findMany({ where, omit, orderBy: { receivedOn: 'asc' } }),
+      this.prisma.recurringExpense.findMany({ where, omit, orderBy: { createdAt: 'asc' } }),
+      this.prisma.expense.findMany({ where, omit, orderBy: { spentOn: 'asc' } }),
+    ]);
     return {
       format: 'subtrack-export',
-      version: 1,
+      version: 2,
       exportedAt: new Date(),
       user: { displayName, email, createdAt },
       subscriptions,
+      incomeSources,
+      incomeReceipts,
+      recurringExpenses,
+      expenses,
     };
   }
 }

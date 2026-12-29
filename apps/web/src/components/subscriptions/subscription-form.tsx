@@ -2,39 +2,13 @@
 
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
+import { AmountFields, ChoiceField, FrequencyFields, Options, PaymentFields, readForm } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Field, FormError, Input, Select, Textarea } from '@/components/ui/field';
 import { api } from '@/lib/api';
 import { localToday } from '@/lib/format';
-import {
-  CATEGORIES,
-  CURRENCIES,
-  FREQUENCIES,
-  INTERVAL_UNITS,
-  PAYMENT_METHODS,
-  STATUSES,
-  USAGES,
-  useSubscriptionMutation,
-  type Subscription,
-} from '@/lib/subscriptions';
-
-const CUSTOM = 'custom';
-
-function Options({ labels }: { labels: Record<string, string> }) {
-  return Object.entries(labels).map(([value, label]) => (
-    <option key={value} value={value}>
-      {label}
-    </option>
-  ));
-}
-
-function initialFrequency(subscription?: Subscription): string {
-  if (!subscription) return '2'; // Chaque mois
-  const index = FREQUENCIES.findIndex(
-    ({ unit, count }) => unit === subscription.intervalUnit && count === subscription.intervalCount,
-  );
-  return index === -1 ? CUSTOM : String(index);
-}
+import { CATEGORIES, STATUSES, USAGES, type Subscription } from '@/lib/subscriptions';
+import { useSave } from '@/lib/use-save';
 
 export function SubscriptionForm({
   subscription,
@@ -44,9 +18,8 @@ export function SubscriptionForm({
   onSaved: (saved: Subscription) => void;
 }) {
   const [status, setStatus] = useState<Subscription['status']>(subscription?.status ?? 'ACTIVE');
-  const [frequency, setFrequency] = useState(() => initialFrequency(subscription));
 
-  const save = useSubscriptionMutation(
+  const save = useSave(
     (body: Record<string, unknown>) =>
       subscription
         ? api<Subscription>(`/subscriptions/${subscription.id}`, { method: 'PUT', body })
@@ -59,13 +32,7 @@ export function SubscriptionForm({
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const { frequency: choice, customCount, customUnit, ...fields } = Object.fromEntries(new FormData(event.currentTarget));
-    const preset = FREQUENCIES[Number(choice)];
-    save.mutate({
-      ...fields,
-      intervalUnit: preset?.unit ?? customUnit,
-      intervalCount: preset?.count ?? Number(customCount),
-    });
+    save.mutate(readForm(event.currentTarget));
   };
 
   return (
@@ -73,46 +40,15 @@ export function SubscriptionForm({
       <Field label="Fournisseur" className="col-span-2">
         <Input name="name" required maxLength={120} defaultValue={subscription?.name} autoComplete="off" />
       </Field>
-      <Field label="Prix par prélèvement" hint="Taxes incluses, comme sur votre relevé.">
-        <Input name="price" inputMode="decimal" required placeholder="0,00" defaultValue={subscription?.price.replace('.', ',')} />
-      </Field>
-      <Field label="Devise">
-        <Select name="currency" defaultValue={subscription?.currency ?? 'CAD'}>
-          {CURRENCIES.map((currency) => (
-            <option key={currency}>{currency}</option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Fréquence">
-        <Select name="frequency" value={frequency} onChange={(event) => setFrequency(event.target.value)}>
-          {FREQUENCIES.map(({ label }, index) => (
-            <option key={label} value={index}>
-              {label}
-            </option>
-          ))}
-          <option value={CUSTOM}>Autre fréquence</option>
-        </Select>
-      </Field>
-      <Field label="Catégorie">
-        <Select name="category" required defaultValue={subscription?.category ?? ''}>
-          <option value="" disabled>
-            Choisir
-          </option>
-          <Options labels={CATEGORIES} />
-        </Select>
-      </Field>
-      {frequency === CUSTOM && (
-        <>
-          <Field label="Un prélèvement tous les">
-            <Input name="customCount" type="number" min={1} max={366} required defaultValue={subscription?.intervalCount ?? 1} />
-          </Field>
-          <Field label="Unité">
-            <Select name="customUnit" defaultValue={subscription?.intervalUnit ?? 'MONTH'}>
-              <Options labels={INTERVAL_UNITS} />
-            </Select>
-          </Field>
-        </>
-      )}
+      <AmountFields
+        name="price"
+        label="Prix par prélèvement"
+        hint="Taxes incluses, comme sur votre relevé."
+        amount={subscription?.price}
+        currency={subscription?.currency}
+      />
+      <ChoiceField label="Catégorie" name="category" labels={CATEGORIES} value={subscription?.category} />
+      <FrequencyFields value={subscription} />
 
       <Field label="Statut" className="col-span-2 sm:col-span-1">
         <Select name="status" value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
@@ -159,15 +95,7 @@ export function SubscriptionForm({
           <Options labels={USAGES} />
         </Select>
       </Field>
-      <Field label="Moyen de paiement" className="col-span-2 sm:col-span-1">
-        <Select name="paymentMethod" defaultValue={subscription?.paymentMethod ?? ''}>
-          <option value="">Non précisé</option>
-          <Options labels={PAYMENT_METHODS} />
-        </Select>
-      </Field>
-      <Field label="Repère" hint="Par exemple « Visa perso ». Jamais de numéro." className="col-span-2 sm:col-span-1">
-        <Input name="paymentLabel" maxLength={60} autoComplete="off" defaultValue={subscription?.paymentLabel ?? ''} />
-      </Field>
+      <PaymentFields method={subscription?.paymentMethod} label={subscription?.paymentLabel} />
       <Field label="Site du fournisseur" className="col-span-2">
         <Input name="url" inputMode="url" maxLength={500} placeholder="https://" defaultValue={subscription?.url ?? ''} />
       </Field>

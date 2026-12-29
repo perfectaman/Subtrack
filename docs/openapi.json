@@ -409,6 +409,616 @@
         ]
       }
     },
+    "/api/incomes": {
+      "get": {
+        "operationId": "IncomesController_overview",
+        "parameters": [
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027-01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Sources de revenus, sommes reçues dans le mois et estimations",
+        "tags": [
+          "Revenus"
+        ]
+      }
+    },
+    "/api/incomes/sources": {
+      "post": {
+        "operationId": "IncomesController_createSource",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveIncomeSourceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute une source de revenu récurrente",
+        "tags": [
+          "Revenus"
+        ]
+      }
+    },
+    "/api/incomes/sources/{id}": {
+      "put": {
+        "operationId": "IncomesController_replaceSource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveIncomeSourceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remplace une source de revenu",
+        "tags": [
+          "Revenus"
+        ]
+      },
+      "delete": {
+        "operationId": "IncomesController_removeSource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime une source en gardant les sommes déjà reçues",
+        "tags": [
+          "Revenus"
+        ]
+      }
+    },
+    "/api/incomes/sources/{id}/confirm-due": {
+      "post": {
+        "operationId": "IncomesController_confirmDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Confirme la somme reçue et passe à la date suivante",
+        "tags": [
+          "Revenus"
+        ]
+      }
+    },
+    "/api/incomes/sources/{id}/skip-due": {
+      "post": {
+        "operationId": "IncomesController_skipDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Passe à la date suivante sans rien enregistrer",
+        "tags": [
+          "Revenus"
+        ]
+      }
+    },
+    "/api/incomes/receipts": {
+      "post": {
+        "operationId": "IncomesController_createReceipt",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveIncomeReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute une somme reçue ponctuelle",
+        "tags": [
+          "Revenus"
+        ]
+      }
+    },
+    "/api/incomes/receipts/{id}": {
+      "put": {
+        "operationId": "IncomesController_replaceReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveIncomeReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Corrige une somme reçue",
+        "tags": [
+          "Revenus"
+        ]
+      },
+      "delete": {
+        "operationId": "IncomesController_removeReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime une somme reçue",
+        "tags": [
+          "Revenus"
+        ]
+      }
+    },
+    "/api/expenses": {
+      "get": {
+        "operationId": "ExpensesController_overview",
+        "parameters": [
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027-01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Dépenses récurrentes, dépenses réelles du mois et totaux, abonnements compris",
+        "tags": [
+          "Dépenses"
+        ]
+      },
+      "post": {
+        "operationId": "ExpensesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute une dépense ponctuelle déjà effectuée",
+        "tags": [
+          "Dépenses"
+        ]
+      }
+    },
+    "/api/expenses/recurring": {
+      "post": {
+        "operationId": "ExpensesController_createRecurring",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRecurringExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute une dépense récurrente",
+        "tags": [
+          "Dépenses"
+        ]
+      }
+    },
+    "/api/expenses/recurring/{id}": {
+      "put": {
+        "operationId": "ExpensesController_replaceRecurring",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRecurringExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remplace une dépense récurrente",
+        "tags": [
+          "Dépenses"
+        ]
+      },
+      "delete": {
+        "operationId": "ExpensesController_removeRecurring",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime une dépense récurrente en gardant les dépenses déjà confirmées",
+        "tags": [
+          "Dépenses"
+        ]
+      }
+    },
+    "/api/expenses/recurring/{id}/confirm-due": {
+      "post": {
+        "operationId": "ExpensesController_confirmDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Confirme la dépense réelle et passe à la date suivante",
+        "tags": [
+          "Dépenses"
+        ]
+      }
+    },
+    "/api/expenses/recurring/{id}/skip-due": {
+      "post": {
+        "operationId": "ExpensesController_skipDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Passe à la date suivante sans rien enregistrer",
+        "tags": [
+          "Dépenses"
+        ]
+      }
+    },
+    "/api/expenses/{id}": {
+      "put": {
+        "operationId": "ExpensesController_replace",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Corrige une dépense",
+        "tags": [
+          "Dépenses"
+        ]
+      },
+      "delete": {
+        "operationId": "ExpensesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime une dépense",
+        "tags": [
+          "Dépenses"
+        ]
+      }
+    },
     "/api/dashboard": {
       "get": {
         "operationId": "DashboardController_get",
@@ -579,7 +1189,7 @@
   "info": {
     "title": "SubTrack API",
     "description": "API REST de SubTrack. L'authentification repose sur le cookie `subtrack_session` ; toute requête qui modifie des données doit porter l'en-tête `x-subtrack-client`.",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "contact": {}
   },
   "tags": [],
@@ -938,22 +1548,6 @@
       "SaveSubscriptionDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 120,
-            "example": "Netflix"
-          },
-          "category": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SubscriptionCategory"
-              }
-            ]
-          },
-          "price": {
-            "type": "string",
-            "example": "16.99"
-          },
           "currency": {
             "type": "string",
             "enum": [
@@ -974,6 +1568,21 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 366
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionCategory"
+              }
+            ]
+          },
+          "price": {
+            "type": "string",
+            "example": "16.99"
           },
           "status": {
             "allOf": [
@@ -1024,8 +1633,7 @@
           "paymentLabel": {
             "type": "string",
             "nullable": true,
-            "maxLength": 60,
-            "example": "Visa perso"
+            "maxLength": 60
           },
           "url": {
             "type": "string",
@@ -1039,12 +1647,12 @@
           }
         },
         "required": [
-          "name",
-          "category",
-          "price",
           "currency",
           "intervalUnit",
           "intervalCount",
+          "name",
+          "category",
+          "price",
           "status",
           "usage"
         ]
@@ -1052,25 +1660,25 @@
       "ConfirmDueDto": {
         "type": "object",
         "properties": {
-          "amount": {
-            "type": "string",
-            "example": "16.99"
-          },
-          "paidOn": {
+          "dueDate": {
             "type": "string",
             "example": "2027-01-15",
             "format": "date"
           },
-          "dueDate": {
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "settledOn": {
             "type": "string",
             "example": "2027-01-15",
             "format": "date"
           }
         },
         "required": [
+          "dueDate",
           "amount",
-          "paidOn",
-          "dueDate"
+          "settledOn"
         ]
       },
       "SettleDueDto": {
@@ -1104,6 +1712,189 @@
           "paidOn"
         ]
       },
+      "IncomeType": {
+        "type": "string",
+        "enum": [
+          "SALARY",
+          "SECONDARY",
+          "BENEFIT",
+          "OCCASIONAL",
+          "OTHER"
+        ]
+      },
+      "AmountKind": {
+        "type": "string",
+        "enum": [
+          "NET",
+          "GROSS"
+        ]
+      },
+      "RecurringStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "PAUSED",
+          "ENDED"
+        ]
+      },
+      "IncomeEstimateDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "1450.00"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AmountKind"
+              }
+            ]
+          },
+          "basedOnReceipts": {
+            "type": "number",
+            "description": "Nombre de sommes reçues utilisées ; 0 si le montant déclaré sert de base"
+          }
+        },
+        "required": [
+          "amount",
+          "kind",
+          "basedOnReceipts"
+        ]
+      },
+      "IncomeSourceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncomeType"
+              }
+            ]
+          },
+          "payer": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string"
+          },
+          "amountKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AmountKind"
+              }
+            ]
+          },
+          "variableAmount": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "intervalUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecurringStatus"
+              }
+            ]
+          },
+          "nextDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "isDue": {
+            "type": "boolean"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/IncomeEstimateDto"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "payer",
+          "amount",
+          "amountKind",
+          "variableAmount",
+          "currency",
+          "intervalUnit",
+          "intervalCount",
+          "status",
+          "nextDate",
+          "isDue",
+          "estimate",
+          "notes"
+        ]
+      },
+      "IncomeReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncomeType"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "amount",
+          "currency",
+          "notes",
+          "receivedOn",
+          "sourceId"
+        ]
+      },
       "MoneyDto": {
         "type": "object",
         "properties": {
@@ -1118,6 +1909,710 @@
         "required": [
           "currency",
           "amount"
+        ]
+      },
+      "IncomeOverviewDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-01"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomeSourceDto"
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomeReceiptDto"
+            }
+          },
+          "received": {
+            "description": "Réel : sommes reçues dans le mois",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "expected": {
+            "description": "Prévision nette restant à recevoir dans le mois",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "monthlyNet": {
+            "description": "Estimation nette des sources actives",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "annualNet": {
+            "description": "Estimation nette des sources actives",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "grossOnlyCount": {
+            "type": "number",
+            "description": "Sources actives exclues des estimations car seul leur montant brut est connu"
+          }
+        },
+        "required": [
+          "month",
+          "sources",
+          "receipts",
+          "received",
+          "expected",
+          "monthlyNet",
+          "annualNet",
+          "grossOnlyCount"
+        ]
+      },
+      "SaveIncomeSourceDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CAD",
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "intervalUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecurringStatus"
+              }
+            ]
+          },
+          "nextDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncomeType"
+              }
+            ]
+          },
+          "payer": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "amountKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AmountKind"
+              }
+            ]
+          },
+          "variableAmount": {
+            "type": "boolean",
+            "description": "Horaires variables"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "currency",
+          "intervalUnit",
+          "intervalCount",
+          "status",
+          "name",
+          "type",
+          "amount",
+          "amountKind",
+          "variableAmount"
+        ]
+      },
+      "SaveIncomeReceiptDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CAD",
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncomeType"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "receivedOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "currency",
+          "name",
+          "type",
+          "amount",
+          "receivedOn"
+        ]
+      },
+      "ExpenseNature": {
+        "type": "string",
+        "enum": [
+          "FIXED",
+          "VARIABLE"
+        ]
+      },
+      "ExpenseCategory": {
+        "type": "string",
+        "enum": [
+          "RENT",
+          "ELECTRICITY",
+          "INTERNET",
+          "PHONE",
+          "INSURANCE",
+          "GROCERIES",
+          "TRANSPORT",
+          "FUEL",
+          "CAR",
+          "HEALTH",
+          "FAMILY",
+          "LEISURE",
+          "DEBT",
+          "OTHER"
+        ]
+      },
+      "RecurringExpenseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nature": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseNature"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              }
+            ]
+          },
+          "intervalUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecurringStatus"
+              }
+            ]
+          },
+          "nextDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "isDue": {
+            "type": "boolean"
+          },
+          "monthlyAmount": {
+            "type": "string",
+            "description": "Équivalent mensuel"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nature",
+          "amount",
+          "currency",
+          "paymentMethod",
+          "paymentLabel",
+          "notes",
+          "category",
+          "intervalUnit",
+          "intervalCount",
+          "status",
+          "nextDate",
+          "isDue",
+          "monthlyAmount"
+        ]
+      },
+      "ReportedExpenseCategory": {
+        "type": "string",
+        "enum": [
+          "RENT",
+          "ELECTRICITY",
+          "INTERNET",
+          "PHONE",
+          "INSURANCE",
+          "GROCERIES",
+          "TRANSPORT",
+          "FUEL",
+          "CAR",
+          "HEALTH",
+          "FAMILY",
+          "LEISURE",
+          "DEBT",
+          "OTHER",
+          "SUBSCRIPTIONS"
+        ]
+      },
+      "ExpenseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nature": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseNature"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedExpenseCategory"
+              }
+            ]
+          },
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "recurring": {
+            "type": "boolean",
+            "description": "Fausse pour une dépense ponctuelle"
+          },
+          "subscriptionId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Renseigné pour un paiement d’abonnement, en lecture seule ici"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nature",
+          "amount",
+          "currency",
+          "paymentMethod",
+          "paymentLabel",
+          "notes",
+          "category",
+          "spentOn",
+          "recurring",
+          "subscriptionId"
+        ]
+      },
+      "ExpenseCategoryTotalDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedExpenseCategory"
+              }
+            ]
+          },
+          "total": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "total"
+        ]
+      },
+      "ExpenseOverviewDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-01"
+          },
+          "recurring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringExpenseDto"
+            }
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseDto"
+            }
+          },
+          "spent": {
+            "description": "Réel : dépenses du mois, abonnements compris",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "expected": {
+            "description": "Prévision : échéances non confirmées du mois",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "spentFixed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "spentVariable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseCategoryTotalDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "recurring",
+          "expenses",
+          "spent",
+          "expected",
+          "spentFixed",
+          "spentVariable",
+          "byCategory"
+        ]
+      },
+      "SaveExpenseDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CAD",
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              }
+            ]
+          },
+          "nature": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseNature"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "spentOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "currency",
+          "name",
+          "category",
+          "nature",
+          "amount",
+          "spentOn"
+        ]
+      },
+      "SaveRecurringExpenseDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CAD",
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "intervalUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecurringStatus"
+              }
+            ]
+          },
+          "nextDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              }
+            ]
+          },
+          "nature": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseNature"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "paymentMethod": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "currency",
+          "intervalUnit",
+          "intervalCount",
+          "status",
+          "name",
+          "category",
+          "nature",
+          "amount"
+        ]
+      },
+      "MonthSummaryDto": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "description": "Réel",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "incomeExpected": {
+            "description": "Prévision nette",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "spent": {
+            "description": "Réel, abonnements compris",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "spendingExpected": {
+            "description": "Prévision, abonnements compris",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "balance": {
+            "description": "Réel : reçu moins dépensé",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "projectedBalance": {
+            "description": "Réel et prévisions du mois",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          }
+        },
+        "required": [
+          "received",
+          "incomeExpected",
+          "spent",
+          "spendingExpected",
+          "balance",
+          "projectedBalance"
         ]
       },
       "CategoryCostDto": {
@@ -1142,7 +2637,55 @@
           "monthly"
         ]
       },
-      "DuePaymentDto": {
+      "SubscriptionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "activeCount": {
+            "type": "number"
+          },
+          "upcomingCount": {
+            "type": "number"
+          },
+          "unusedCount": {
+            "type": "number"
+          },
+          "monthlyCost": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "annualCost": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "unusedMonthlyCost": {
+            "description": "Actifs déclarés inutilisés",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyDto"
+            }
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCostDto"
+            }
+          }
+        },
+        "required": [
+          "activeCount",
+          "upcomingCount",
+          "unusedCount",
+          "monthlyCost",
+          "annualCost",
+          "unusedMonthlyCost",
+          "byCategory"
+        ]
+      },
+      "DueItemDto": {
         "type": "object",
         "properties": {
           "currency": {
@@ -1152,8 +2695,17 @@
             "type": "string",
             "example": "42.50"
           },
-          "subscriptionId": {
-            "type": "string"
+          "kind": {
+            "type": "string",
+            "enum": [
+              "subscription",
+              "expense",
+              "income"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "Identifiant de l'abonnement, de la dépense récurrente ou de la source"
           },
           "name": {
             "type": "string"
@@ -1161,14 +2713,20 @@
           "date": {
             "type": "string",
             "format": "date"
+          },
+          "isGross": {
+            "type": "boolean",
+            "description": "Seul le montant brut du revenu est connu"
           }
         },
         "required": [
           "currency",
           "amount",
-          "subscriptionId",
+          "kind",
+          "id",
           "name",
-          "date"
+          "date",
+          "isGross"
         ]
       },
       "ForecastMonthDto": {
@@ -1197,72 +2755,32 @@
             "type": "string",
             "format": "date"
           },
-          "activeCount": {
-            "type": "number"
+          "isEmpty": {
+            "type": "boolean",
+            "description": "Vrai tant que rien n’a été enregistré"
           },
-          "upcomingCount": {
-            "type": "number"
+          "month": {
+            "$ref": "#/components/schemas/MonthSummaryDto"
           },
-          "unusedCount": {
-            "type": "number"
-          },
-          "monthlyCost": {
-            "description": "Abonnements actifs",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MoneyDto"
-            }
-          },
-          "annualCost": {
-            "description": "Abonnements actifs",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MoneyDto"
-            }
-          },
-          "unusedMonthlyCost": {
-            "description": "Actifs déclarés inutilisés",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MoneyDto"
-            }
-          },
-          "byCategory": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CategoryCostDto"
-            }
-          },
-          "paidThisMonth": {
-            "description": "Réel : paiements confirmés ce mois-ci",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MoneyDto"
-            }
-          },
-          "expectedThisMonth": {
-            "description": "Prévision : échéances non confirmées du mois",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MoneyDto"
-            }
+          "subscriptions": {
+            "$ref": "#/components/schemas/SubscriptionSummaryDto"
           },
           "toConfirm": {
             "description": "Échéances arrivées, à confirmer",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DuePaymentDto"
+              "$ref": "#/components/schemas/DueItemDto"
             }
           },
           "next30Days": {
             "description": "Prévision : 30 prochains jours",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DuePaymentDto"
+              "$ref": "#/components/schemas/DueItemDto"
             }
           },
           "forecast": {
-            "description": "Prévision : 12 prochains mois complets",
+            "description": "Prévision des dépenses récurrentes, 12 prochains mois complets",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ForecastMonthDto"
@@ -1271,15 +2789,9 @@
         },
         "required": [
           "today",
-          "activeCount",
-          "upcomingCount",
-          "unusedCount",
-          "monthlyCost",
-          "annualCost",
-          "unusedMonthlyCost",
-          "byCategory",
-          "paidThisMonth",
-          "expectedThisMonth",
+          "isEmpty",
+          "month",
+          "subscriptions",
           "toConfirm",
           "next30Days",
           "forecast"

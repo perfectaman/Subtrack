@@ -43,30 +43,8 @@ export const MODULES: AppModule[] = [
       ],
     },
   },
-  {
-    slug: 'revenus',
-    label: 'Revenus',
-    icon: Wallet,
-    planned: {
-      version: 'V0.3',
-      summary: 'Votre salaire et vos autres revenus, avec une estimation mensuelle et annuelle.',
-      features: [
-        'Salaire hebdomadaire, bihebdomadaire, mensuel ou à horaires variables',
-        'Montants nets ou bruts',
-        'Historique des sommes reçues',
-      ],
-    },
-  },
-  {
-    slug: 'depenses',
-    label: 'Dépenses',
-    icon: Receipt,
-    planned: {
-      version: 'V0.3',
-      summary: 'Vos dépenses fixes, variables, ponctuelles et récurrentes.',
-      features: ['Saisie par catégorie et moyen de paiement', 'Dépenses récurrentes', 'Suivi mensuel'],
-    },
-  },
+  { slug: 'revenus', label: 'Revenus', icon: Wallet },
+  { slug: 'depenses', label: 'Dépenses', icon: Receipt },
   {
     slug: 'budget',
     label: 'Budget',

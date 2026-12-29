@@ -1,6 +1,6 @@
 {
   "name": "subtrack",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Gestionnaire personnel d'abonnements et de finances, auto-hébergé.",
   "license": "MIT",

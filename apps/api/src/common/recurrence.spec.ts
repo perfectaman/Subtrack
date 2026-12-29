@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Prisma } from '../generated/prisma/client.js';
-import { annualCost, monthlyCost, nextOccurrence, occurrences, type BillingInterval } from './billing.js';
+import { annualAmount, monthlyAmount, nextOccurrence, occurrences, type RecurrenceInterval } from './recurrence.js';
 
-const every = (count: number, unit: BillingInterval['unit']): BillingInterval => ({ count, unit });
+const every = (count: number, unit: RecurrenceInterval['unit']): RecurrenceInterval => ({ count, unit });
 
 describe('coûts équivalents', () => {
   it.each([
@@ -14,8 +14,8 @@ describe('coûts équivalents', () => {
     [every(30, 'DAY'), '10.14', '121.67'],
   ])('10 $ sur %o', (interval, monthly, annual) => {
     const price = new Prisma.Decimal('10');
-    expect(monthlyCost(price, interval).toFixed(2)).toBe(monthly);
-    expect(annualCost(price, interval).toFixed(2)).toBe(annual);
+    expect(monthlyAmount(price, interval).toFixed(2)).toBe(monthly);
+    expect(annualAmount(price, interval).toFixed(2)).toBe(annual);
   });
 });
 

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.3.0
+
+- Revenus récurrents et ponctuels, montants nets ou bruts, horaires variables.
+- Dépenses fixes, variables, récurrentes et ponctuelles, par mois et par catégorie. Les abonnements payés y sont inclus.
+- Dashboard : revenus, dépenses et différence du mois, réel et prévu.
+- La première sauvegarde attend la création de la base, et `demarrer.cmd` sauvegarde avant une mise à jour.
+
 ## 0.2.1
 
 - Le démarrage de l'API ne contacte plus le registre npm : il fonctionne sans Internet.

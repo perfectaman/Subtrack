@@ -22,4 +22,8 @@ Toutes les valeurs se trouvent dans `.env`, à la racine. L'API refuse de démar
 - Coût annuel : prix multiplié par 12 mois, 52 semaines ou 365 jours, divisé par l'intervalle. Le coût mensuel en est le douzième.
 - Un prélèvement du 31 tombe le dernier jour des mois plus courts, puis revient au 31.
 - Le coût mensuel ne compte que les abonnements actifs. Les prévisions ajoutent les abonnements à venir. Les abonnements suspendus, annulés ou archivés sont exclus des deux.
-- « Payé ce mois-ci » additionne tous les paiements confirmés du mois, y compris ceux d'abonnements archivés depuis.
+- Les dépenses du mois additionnent les dépenses saisies, les dépenses récurrentes confirmées et les paiements d'abonnements confirmés, même archivés depuis.
+- « Encore prévu » compte les échéances du mois qui ne sont pas confirmées.
+- Un revenu net à montant fixe est estimé d'après le montant déclaré. Un revenu à horaires variables, ou déclaré en brut, est estimé d'après la moyenne des six dernières sommes reçues.
+- Un revenu brut sans aucune somme reçue est exclu des estimations nettes et signalé.
+- « Prévu à la fin du mois » : reçu et encore prévu, moins dépensé et encore prévu. Ce n'est pas le solde de votre compte bancaire.

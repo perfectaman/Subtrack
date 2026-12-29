@@ -52,8 +52,9 @@ services:
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
+    # Après l'API : la première sauvegarde contient ainsi les tables, pas une base vide.
     depends_on:
-      db:
+      api:
         condition: service_healthy
     environment:
       PGHOST: db

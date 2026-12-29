@@ -24,10 +24,10 @@ Pour un accès hors de chez vous, n'ouvrez pas le port 3000 sur Internet. Deux s
 
 ## Sauvegardes
 
-Le service `backup` crée une sauvegarde au démarrage, puis chaque jour, dans `backups/`. Il efface celles de plus de 30 jours, seulement après une sauvegarde réussie.
+Le service `backup` crée une sauvegarde à son démarrage, puis chaque jour, dans `backups/`. Il efface celles de plus de 30 jours, seulement après une sauvegarde réussie.
 
 - Voir le résultat : `docker compose logs backup`
-- Sauvegarder maintenant : `docker compose run --rm --entrypoint sh backup /usr/local/bin/backup.sh`
+- Sauvegarder maintenant : `docker compose run --rm --no-deps --entrypoint sh backup /usr/local/bin/backup.sh`
 - Restaurer : `./scripts/restore.sh backups/NOM-DU-FICHIER.dump`
 
 Les fichiers appartiennent à `root` : utilisez `sudo` si l'accès est refusé. **Ils ne sont pas chiffrés** et se trouvent sur le même disque que la base. Copiez-les régulièrement sur un support chiffré, et testez une restauration de temps en temps.
@@ -35,12 +35,12 @@ Les fichiers appartiennent à `root` : utilisez `sudo` si l'accès est refusé. 
 ## Mise à jour
 
 ```bash
-docker compose run --rm --entrypoint sh backup /usr/local/bin/backup.sh
+docker compose run --rm --no-deps --entrypoint sh backup /usr/local/bin/backup.sh
 git pull
 docker compose up --build -d
 ```
 
-Les migrations de base de données s'appliquent au démarrage de l'API.
+Les migrations de base de données s'appliquent au démarrage de l'API. Sous Windows, `demarrer.cmd` fait la sauvegarde et la mise à jour quand SubTrack est déjà en marche.
 
 ## Mot de passe oublié
 

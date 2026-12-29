@@ -1,19 +1,18 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { fromIsoDate, todayIn, type IsoDate } from '../common/dates.js';
+import { fromIsoDate, optionalDate, todayIn, type IsoDate } from '../common/dates.js';
+import { resolveAnchor } from '../common/recurrence.js';
+import { advanceDue, assertNotFuture } from '../common/settle-due.js';
+import type { ConfirmDueDto } from '../common/validation.js';
 import { APP_CONFIG, type AppConfig } from '../config/env.js';
 import { Prisma, type Subscription } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { nextOccurrence } from './billing.js';
 import type {
-  ConfirmDueDto,
   PaymentInputDto,
   SaveSubscriptionDto,
   SubscriptionDetailsDto,
   SubscriptionDto,
 } from './subscriptions.dto.js';
 import { scheduleOf, toPaymentDto, toSubscriptionDto } from './subscriptions.mapper.js';
-
-const optionalDate = (date: IsoDate | null | undefined) => (date ? fromIsoDate(date) : null);
 
 @Injectable()
 export class SubscriptionsService {
@@ -53,14 +52,11 @@ export class SubscriptionsService {
   async replace(userId: string, id: string, dto: SaveSubscriptionDto): Promise<SubscriptionDto> {
     const current = await this.find(userId, id);
     const data = this.toData(dto);
-    const scheduleUnchanged =
-      current.nextPaymentDate?.getTime() === data.nextPaymentDate?.getTime() &&
-      current.intervalUnit === data.intervalUnit &&
-      current.intervalCount === data.intervalCount;
-    const updated = await this.prisma.subscription.update({
-      where: { id },
-      data: { ...data, anchorDate: scheduleUnchanged ? current.anchorDate : data.nextPaymentDate },
-    });
+    const anchorDate = resolveAnchor(
+      { ...current, nextDate: current.nextPaymentDate },
+      { ...data, nextDate: data.nextPaymentDate },
+    );
+    const updated = await this.prisma.subscription.update({ where: { id }, data: { ...data, anchorDate } });
     return toSubscriptionDto(updated, this.today());
   }
 
@@ -95,7 +91,7 @@ export class SubscriptionsService {
     await this.guardDuplicate(
       this.prisma.$transaction(async (tx) => {
         await this.advance(tx, subscription, dto.dueDate);
-        await this.createPayment(subscription, dto, tx);
+        await this.createPayment(subscription, { amount: dto.amount, paidOn: dto.settledOn }, tx);
       }),
     );
   }
@@ -105,20 +101,13 @@ export class SubscriptionsService {
     await this.advance(this.prisma, await this.find(userId, id), dueDate);
   }
 
-  private async advance(
-    tx: Prisma.TransactionClient,
-    subscription: Subscription,
-    dueDate: IsoDate,
-  ): Promise<void> {
-    const schedule = scheduleOf(subscription);
-    const alreadySettled = new ConflictException("Cette échéance a déjà été traitée. Actualisez la page.");
-    if (schedule?.next !== dueDate) throw alreadySettled;
-    // La condition sur la date rend l'opération sûre en cas de double clic.
-    const { count } = await tx.subscription.updateMany({
-      where: { id: subscription.id, nextPaymentDate: fromIsoDate(dueDate) },
-      data: { nextPaymentDate: fromIsoDate(nextOccurrence(schedule, dueDate)), status: 'ACTIVE' },
-    });
-    if (count === 0) throw alreadySettled;
+  private advance(tx: Prisma.TransactionClient, subscription: Subscription, dueDate: IsoDate): Promise<void> {
+    return advanceDue(scheduleOf(subscription), dueDate, (from, to) =>
+      tx.subscription.updateMany({
+        where: { id: subscription.id, nextPaymentDate: from },
+        data: { nextPaymentDate: to, status: 'ACTIVE' },
+      }),
+    );
   }
 
   private createPayment(
@@ -126,9 +115,7 @@ export class SubscriptionsService {
     { amount, paidOn }: PaymentInputDto,
     tx: Prisma.TransactionClient = this.prisma,
   ) {
-    if (paidOn > this.today()) {
-      throw new BadRequestException('Un paiement ne peut pas être daté dans le futur.');
-    }
+    assertNotFuture(paidOn, this.today());
     return tx.subscriptionPayment.create({
       data: { subscriptionId: id, amount, currency, paidOn: fromIsoDate(paidOn) },
     });
