@@ -5,6 +5,7 @@ Application web personnelle pour suivre ses abonnements, ses revenus, ses dépen
 ![Dashboard avec des données fictives](docs/images/dashboard.png)
 
 - [Installer SubTrack](#installer-subtrack)
+- [Ouvrir SubTrack sur son téléphone](#ouvrir-subtrack-sur-son-téléphone)
 - [Travailler sur le code](#travailler-sur-le-code)
 - [Proposer un changement](#proposer-un-changement)
 - [État du projet](#état-du-projet)
@@ -42,7 +43,29 @@ Ouvrez <http://localhost:3000> et créez votre compte tout de suite : la premiè
 
 Chaque installation a sa propre base. Cloner le dépôt ne donne accès aux données de personne : `.env` et `backups/` ne sont jamais envoyés sur GitHub.
 
-Pour la suite, voyez le [guide d'installation](docs/installation.md) (sauvegardes, mises à jour, HTTPS) et l'[accès depuis un iPhone](docs/acces-iphone.md).
+Pour la suite, voyez le [guide d'installation](docs/installation.md) (sauvegardes, mises à jour, HTTPS).
+
+## Ouvrir SubTrack sur son téléphone
+
+L'ordinateur sert de serveur et [Tailscale](https://tailscale.com) le relie au téléphone par un réseau privé et chiffré. SubTrack n'est pas visible sur Internet et aucun port n'est ouvert sur le routeur.
+
+**Sur l'ordinateur (Windows)**
+
+1. Installez [Tailscale](https://tailscale.com/download/windows) et connectez-vous.
+2. Démarrez SubTrack avec `demarrer.cmd`, puis double-cliquez sur `activer-iphone.cmd`.
+3. Si un lien s'affiche, ouvrez-le et acceptez d'activer HTTPS.
+4. Notez l'adresse affichée, du type `https://nom-du-pc.quelque-chose.ts.net`.
+
+**Sur l'iPhone**
+
+1. Installez Tailscale depuis l'App Store et connectez-vous avec **le même compte**.
+2. Acceptez la configuration VPN et activez la connexion.
+3. Ouvrez l'adresse dans Safari et connectez-vous à SubTrack.
+4. Touchez Partager, puis « Sur l'écran d'accueil ».
+
+L'ordinateur doit rester allumé, sans mise en veille, avec Docker et Tailscale actifs. Le téléphone affiche toujours la version qui tourne sur l'ordinateur : après une mise à jour, il suffit de recharger la page.
+
+Chacun relie son téléphone à sa propre installation. N'utilisez pas `tailscale funnel`, qui rendrait SubTrack public. Les réglages de veille, la perte du téléphone et le retour en arrière sont expliqués dans le [guide complet](docs/acces-iphone.md).
 
 ## Travailler sur le code
 
