@@ -15,7 +15,7 @@ export function ForecastChart({ forecast }: { forecast: DashboardData['forecast'
   return (
     <section className="flex flex-col rounded-lg border bg-card px-5 pt-4 pb-5">
       <h2>Dépenses prévues sur 12 mois</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">Abonnements et dépenses récurrentes, en dollars canadiens</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">Échéances et limites de budget, en dollars canadiens</p>
       <div className="mt-5 h-60 sm:h-64">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} accessibilityLayer>

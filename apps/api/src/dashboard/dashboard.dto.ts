@@ -1,13 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { BudgetCategoryDto } from '../budget/budget.dto.js';
 import { MoneyDto } from '../common/money.js';
 import { SubscriptionCategory } from '../generated/prisma/enums.js';
-
-export const DUE_KINDS = ['subscription', 'expense', 'income'] as const;
-export type DueKind = (typeof DUE_KINDS)[number];
+import { PLANNED_KINDS, type PlannedKind } from '../planning/plan.js';
 
 export class DueItemDto extends MoneyDto {
-  @ApiProperty({ enum: DUE_KINDS }) kind: DueKind;
-  @ApiProperty({ description: "Identifiant de l'abonnement, de la dépense récurrente ou de la source" }) id: string;
+  @ApiProperty({ enum: PLANNED_KINDS }) kind: PlannedKind;
+  @ApiProperty({ description: "Identifiant de l'abonnement, de la dépense récurrente, de la source ou de l'engagement" }) id: string;
   @ApiProperty() name: string;
   @ApiProperty({ format: 'date' }) date: string;
   @ApiProperty({ description: 'Seul le montant brut du revenu est connu' }) isGross: boolean;
@@ -37,18 +36,29 @@ export class MonthSummaryDto {
   @ApiProperty({ type: [MoneyDto], description: 'Réel' }) received: MoneyDto[];
   @ApiProperty({ type: [MoneyDto], description: 'Prévision nette' }) incomeExpected: MoneyDto[];
   @ApiProperty({ type: [MoneyDto], description: 'Réel, abonnements compris' }) spent: MoneyDto[];
-  @ApiProperty({ type: [MoneyDto], description: 'Prévision, abonnements compris' }) spendingExpected: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto], description: 'Prévision, abonnements et reste des limites de budget compris' })
+  spendingExpected: MoneyDto[];
+  @ApiProperty({ description: 'Part de `spendingExpected` venant des limites de budget, en CAD' }) reserved: string;
   @ApiProperty({ type: [MoneyDto], description: 'Réel : reçu moins dépensé' }) balance: MoneyDto[];
   @ApiProperty({ type: [MoneyDto], description: 'Réel et prévisions du mois' }) projectedBalance: MoneyDto[];
+}
+
+export class BudgetSummaryDto {
+  @ApiProperty({ type: String, nullable: true, description: 'Null si aucun solde n’a été relevé' }) estimatedBalance: string | null;
+  @ApiProperty({ type: String, nullable: true }) monthEndBalance: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Null si aucun revenu net récurrent n’est connu' })
+  savingsCapacity: string | null;
+  @ApiProperty({ type: [BudgetCategoryDto], description: 'Limites dépassées ou sur le point de l’être' }) alerts: BudgetCategoryDto[];
 }
 
 export class DashboardDto {
   @ApiProperty({ format: 'date' }) today: string;
   @ApiProperty({ description: 'Vrai tant que rien n’a été enregistré' }) isEmpty: boolean;
   @ApiProperty({ type: MonthSummaryDto }) month: MonthSummaryDto;
+  @ApiProperty({ type: BudgetSummaryDto }) budget: BudgetSummaryDto;
   @ApiProperty({ type: SubscriptionSummaryDto }) subscriptions: SubscriptionSummaryDto;
   @ApiProperty({ type: [DueItemDto], description: 'Échéances arrivées, à confirmer' }) toConfirm: DueItemDto[];
   @ApiProperty({ type: [DueItemDto], description: 'Prévision : 30 prochains jours' }) next30Days: DueItemDto[];
-  @ApiProperty({ type: [ForecastMonthDto], description: 'Prévision des dépenses récurrentes, 12 prochains mois complets' })
+  @ApiProperty({ type: [ForecastMonthDto], description: 'Prévision des dépenses, limites de budget comprises, 12 prochains mois complets' })
   forecast: ForecastMonthDto[];
 }

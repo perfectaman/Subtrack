@@ -17,14 +17,8 @@ import {
   IntervalUnit,
   PaymentMethod,
   RecurringStatus,
+  ReportedExpenseCategory,
 } from '../generated/prisma/enums.js';
-
-/**
- * Les paiements d'abonnements entrent d'eux-mêmes dans les dépenses. Leur catégorie
- * n'existe qu'en lecture, ce qui évite de les saisir deux fois.
- */
-export const ReportedExpenseCategory = { ...ExpenseCategory, SUBSCRIPTIONS: 'SUBSCRIPTIONS' } as const;
-export type ReportedExpenseCategory = keyof typeof ReportedExpenseCategory;
 
 const NAME_REQUIRED = 'Le nom de la dépense est obligatoire.';
 
@@ -116,7 +110,9 @@ export class ExpenseOverviewDto {
   @ApiProperty({ type: [RecurringExpenseDto] }) recurring: RecurringExpenseDto[];
   @ApiProperty({ type: [ExpenseDto] }) expenses: ExpenseDto[];
   @ApiProperty({ type: [MoneyDto], description: 'Réel : dépenses du mois, abonnements compris' }) spent: MoneyDto[];
-  @ApiProperty({ type: [MoneyDto], description: 'Prévision : échéances non confirmées du mois' }) expected: MoneyDto[];
+  @ApiProperty({ type: [MoneyDto], description: 'Prévision : échéances non confirmées du mois et part estimée d’après les limites de budget' })
+  expected: MoneyDto[];
+  @ApiProperty({ example: '120.00', description: "Part de `expected` venant des limites de budget, en CAD" }) reserved: string;
   @ApiProperty({ type: [MoneyDto] }) spentFixed: MoneyDto[];
   @ApiProperty({ type: [MoneyDto] }) spentVariable: MoneyDto[];
   @ApiProperty({ type: [ExpenseCategoryTotalDto] }) byCategory: ExpenseCategoryTotalDto[];

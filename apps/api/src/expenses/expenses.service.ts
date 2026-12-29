@@ -1,19 +1,20 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { fromIsoDate, optionalIsoDate, todayIn, toIsoDate, withinMonth, type IsoDate, type MonthRange } from '../common/dates.js';
 import { CurrencyTotals, formatAmount, PRIMARY_CURRENCY } from '../common/money.js';
-import { monthlyAmount, occurrences, resolveAnchor } from '../common/recurrence.js';
+import { monthlyAmount, resolveAnchor } from '../common/recurrence.js';
 import { dueScheduleOf, toRecurringData } from '../common/recurring.js';
 import { advanceDue, assertNotFuture } from '../common/settle-due.js';
 import type { ConfirmDueDto } from '../common/validation.js';
 import { APP_CONFIG, type AppConfig } from '../config/env.js';
 import type { Expense, Prisma, RecurringExpense } from '../generated/prisma/client.js';
+import type { ReportedExpenseCategory } from '../generated/prisma/enums.js';
+import { monthOutlook } from '../planning/plan.js';
+import { PlanningService } from '../planning/planning.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { scheduleOf } from '../subscriptions/subscriptions.mapper.js';
 import type {
   ExpenseDto,
   ExpenseOverviewDto,
   RecurringExpenseDto,
-  ReportedExpenseCategory,
   SaveExpenseDto,
   SaveRecurringExpenseDto,
 } from './expenses.dto.js';
@@ -22,13 +23,14 @@ import type {
 export class ExpensesService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly planning: PlanningService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async overview(userId: string, month: MonthRange): Promise<ExpenseOverviewDto> {
-    const [recurring, subscriptions, expenses] = await Promise.all([
+    const [recurring, plan, expenses] = await Promise.all([
       this.prisma.recurringExpense.findMany({ where: { userId }, orderBy: [{ status: 'asc' }, { name: 'asc' }] }),
-      this.prisma.subscription.findMany({ where: { userId, archivedAt: null } }),
+      this.planning.loadPlan(userId),
       this.listExpenses(userId, month),
     ]);
 
@@ -42,24 +44,16 @@ export class ExpensesService {
       categories.set(category, (categories.get(category) ?? new CurrencyTotals()).add(currency, amount));
     }
 
-    const expected = new CurrencyTotals();
-    const planned = [
-      ...recurring.map((row) => ({ schedule: dueScheduleOf(row), currency: row.currency, amount: row.amount })),
-      ...subscriptions.map((row) => ({ schedule: scheduleOf(row), currency: row.currency, amount: row.price })),
-    ];
-    for (const { schedule, currency, amount } of planned) {
-      if (!schedule) continue;
-      const due = occurrences(schedule, schedule.next, month.end).filter((date) => date >= month.start);
-      expected.add(currency, amount.mul(due.length));
-    }
-
     const today = this.today();
+    const spentInCad = new Map([...categories].map(([category, totals]) => [category, totals.get(PRIMARY_CURRENCY)]));
+    const { scheduled, reserved } = monthOutlook(plan, month, today, spentInCad);
     return {
       month: month.start.slice(0, 7),
       recurring: recurring.map((row) => toRecurringDto(row, today)),
       expenses,
       spent: spent.toJSON(),
-      expected: expected.toJSON(),
+      expected: scheduled.add(PRIMARY_CURRENCY, reserved).toJSON(),
+      reserved: formatAmount(reserved),
       spentFixed: spentFixed.toJSON(),
       spentVariable: spentVariable.toJSON(),
       byCategory: [...categories]

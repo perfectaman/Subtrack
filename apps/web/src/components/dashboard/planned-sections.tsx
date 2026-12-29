@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { MODULES } from '@/lib/modules';
 
 const SECTIONS = [
-  { title: 'Solde disponible et budget', slug: 'budget', metrics: "Solde estimé, capacité d'épargne restante, prévisions" },
   { title: 'Épargne', slug: 'epargne', metrics: 'Montant épargné, objectifs en cours, progression' },
 ];
 

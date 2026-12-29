@@ -26,4 +26,18 @@ Toutes les valeurs se trouvent dans `.env`, à la racine. L'API refuse de démar
 - « Encore prévu » compte les échéances du mois qui ne sont pas confirmées.
 - Un revenu net à montant fixe est estimé d'après le montant déclaré. Un revenu à horaires variables, ou déclaré en brut, est estimé d'après la moyenne des six dernières sommes reçues.
 - Un revenu brut sans aucune somme reçue est exclu des estimations nettes et signalé.
+- « Encore prévu » ajoute aux échéances une estimation tirée des limites de budget : ce qui reste de la limite, sans dépasser la part du mois encore à venir (nombre de jours restants, jour courant compris, sur le nombre de jours du mois). Une échéance déjà prévue dans la catégorie est déduite du reste.
 - « Prévu à la fin du mois » : reçu et encore prévu, moins dépensé et encore prévu. Ce n'est pas le solde de votre compte bancaire.
+
+## Budget et simulation
+
+Tout est en dollars canadiens. Les autres devises sont exclues et signalées à l'écran.
+
+- **Solde estimé** : solde relevé, plus les revenus et moins les dépenses datés après le relevé. Le jour du relevé, seuls comptent les mouvements saisis après lui.
+- **Carte de crédit** : un achat est retiré du solde à sa date, et non au paiement de la carte.
+- **Capacité d'épargne** : revenus moins dépenses prévus, en moyenne sur les 12 prochains mois complets. Elle n'est affichée que si un revenu net récurrent est connu.
+- **Solde le plus bas** : suivi jour par jour. Le même jour, les sorties passent avant les rentrées. Les dépenses estimées d'après les limites sont placées en fin de mois.
+- **Échéances non confirmées** : celles du mois en cours restent prévues, celles des mois précédents sont ignorées. Confirmez-les pour garder un solde juste.
+- **Simulation** : compare les prévisions avec et sans les engagements cochés. Une date passée est ramenée à aujourd'hui, ou à la prochaine échéance si l'engagement est récurrent.
+- **Engagement décidé** : récurrent, il devient un abonnement ou une dépense récurrente. Unique, il reste une prévision jusqu'à la confirmation du montant réel.
+- **Catégories en hausse** : dernier mois complet comparé à la moyenne des trois mois précédents, seulement si ces quatre mois contiennent des dépenses.

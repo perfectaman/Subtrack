@@ -19,7 +19,7 @@ export const EXPENSE_CATEGORIES = {
   OTHER: 'Dépenses diverses',
 } as const;
 
-/** Les abonnements s'ajoutent d'eux-mêmes : cette catégorie n'est pas proposée à la saisie. */
+/** Les abonnements s'ajoutent d'eux-mêmes : cette catégorie n'est pas proposée à la saisie d'une dépense. */
 export const REPORTED_CATEGORIES = { ...EXPENSE_CATEGORIES, SUBSCRIPTIONS: 'Abonnements' } as const;
 
 export const EXPENSE_NATURES = { FIXED: 'Fixe', VARIABLE: 'Variable' } as const;
@@ -54,6 +54,7 @@ export interface ExpenseOverview {
   expenses: Expense[];
   spent: Money[];
   expected: Money[];
+  reserved: string;
   spentFixed: Money[];
   spentVariable: Money[];
   byCategory: { category: keyof typeof REPORTED_CATEGORIES; total: Money[] }[];

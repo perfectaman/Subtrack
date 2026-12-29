@@ -10,7 +10,7 @@ import { MonthPicker } from '@/components/month-picker';
 import { RecurringRow } from '@/components/recurring-row';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { formatDate, formatMoney, formatMonth, localToday, visibleTotals } from '@/lib/format';
+import { formatDate, formatMoney, formatMonth, formatTotals, localToday } from '@/lib/format';
 import { INCOME_TYPES, incomesQuery, type IncomeSource } from '@/lib/incomes';
 import { usePanel } from '@/lib/use-panel';
 import { IncomeReceiptForm, IncomeSourceForm } from './income-forms';
@@ -54,7 +54,7 @@ export function IncomesPage() {
           <Figure
             label={`Reçu en ${formatMonth(data.month)}`}
             totals={data.received}
-            note={`Encore prévu : ${visibleTotals(data.expected).map(formatMoney).join(' et ')}`}
+            note={`Encore prévu : ${formatTotals(data.expected)}`}
           />
           <Figure label="Estimation mensuelle nette" totals={data.monthlyNet} note="Revenus récurrents en cours" />
           <Figure label="Estimation annuelle nette" totals={data.annualNet} note="Équivalent sur 12 mois" />

@@ -1,7 +1,13 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AnalysisController } from './analysis/analysis.controller.js';
+import { AnalysisService } from './analysis/analysis.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { BudgetController } from './budget/budget.controller.js';
+import { BudgetService } from './budget/budget.service.js';
+import { CommitmentsController } from './commitments/commitments.controller.js';
+import { CommitmentsService } from './commitments/commitments.service.js';
 import { ConfigModule } from './config/config.module.js';
 import { DashboardController } from './dashboard/dashboard.controller.js';
 import { DashboardService } from './dashboard/dashboard.service.js';
@@ -11,6 +17,7 @@ import { ExportController } from './export/export.controller.js';
 import { HealthController } from './health/health.controller.js';
 import { IncomesController } from './incomes/incomes.controller.js';
 import { IncomesService } from './incomes/incomes.service.js';
+import { PlanningService } from './planning/planning.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SubscriptionsController } from './subscriptions/subscriptions.controller.js';
 import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
@@ -30,6 +37,9 @@ import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
     SubscriptionsController,
     IncomesController,
     ExpensesController,
+    BudgetController,
+    CommitmentsController,
+    AnalysisController,
     DashboardController,
     ExportController,
   ],
@@ -39,6 +49,10 @@ import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
     SubscriptionsService,
     IncomesService,
     ExpensesService,
+    PlanningService,
+    BudgetService,
+    CommitmentsService,
+    AnalysisService,
     DashboardService,
   ],
 })

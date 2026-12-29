@@ -1019,6 +1019,521 @@
         ]
       }
     },
+    "/api/budget": {
+      "get": {
+        "operationId": "BudgetController_overview",
+        "parameters": [
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027-01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Dépenses réelles et prévues du mois, comparées aux limites par catégorie",
+        "tags": [
+          "Budget"
+        ]
+      }
+    },
+    "/api/budget/forecast": {
+      "get": {
+        "operationId": "BudgetController_forecast",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Solde estimé, prévision de trésorerie et capacité d’épargne, en CAD",
+        "tags": [
+          "Budget"
+        ]
+      }
+    },
+    "/api/budget/limits/{category}": {
+      "put": {
+        "operationId": "BudgetController_saveLimit",
+        "parameters": [
+          {
+            "name": "category",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ReportedExpenseCategory"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLimitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Fixe la limite mensuelle d’une catégorie",
+        "tags": [
+          "Budget"
+        ]
+      },
+      "delete": {
+        "operationId": "BudgetController_removeLimit",
+        "parameters": [
+          {
+            "name": "category",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ReportedExpenseCategory"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Retire la limite d’une catégorie",
+        "tags": [
+          "Budget"
+        ]
+      }
+    },
+    "/api/budget/balance": {
+      "put": {
+        "operationId": "BudgetController_saveBalance",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBalanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Enregistre le solde relevé sur le compte",
+        "tags": [
+          "Budget"
+        ]
+      },
+      "delete": {
+        "operationId": "BudgetController_removeBalance",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Oublie le solde relevé",
+        "tags": [
+          "Budget"
+        ]
+      }
+    },
+    "/api/commitments": {
+      "get": {
+        "operationId": "CommitmentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommitmentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Engagements à l’étude et dépenses uniques décidées",
+        "tags": [
+          "Engagements à venir"
+        ]
+      },
+      "post": {
+        "operationId": "CommitmentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCommitmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitmentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute un engagement à l’étude",
+        "tags": [
+          "Engagements à venir"
+        ]
+      }
+    },
+    "/api/commitments/simulation": {
+      "get": {
+        "operationId": "CommitmentsController_simulate",
+        "parameters": [
+          {
+            "name": "ids",
+            "required": false,
+            "in": "query",
+            "description": "Identifiants séparés par des virgules",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Compare les prévisions avec et sans des engagements à l’étude",
+        "tags": [
+          "Engagements à venir"
+        ]
+      }
+    },
+    "/api/commitments/{id}": {
+      "put": {
+        "operationId": "CommitmentsController_replace",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCommitmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remplace un engagement",
+        "tags": [
+          "Engagements à venir"
+        ]
+      },
+      "delete": {
+        "operationId": "CommitmentsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime un engagement",
+        "tags": [
+          "Engagements à venir"
+        ]
+      }
+    },
+    "/api/commitments/{id}/decide": {
+      "post": {
+        "operationId": "CommitmentsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Compte l’engagement dans les prévisions. Récurrent, il devient un abonnement ou une dépense récurrente.",
+        "tags": [
+          "Engagements à venir"
+        ]
+      }
+    },
+    "/api/commitments/{id}/reconsider": {
+      "post": {
+        "operationId": "CommitmentsController_reconsider",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remet une dépense unique à l’étude",
+        "tags": [
+          "Engagements à venir"
+        ]
+      }
+    },
+    "/api/commitments/{id}/confirm-due": {
+      "post": {
+        "operationId": "CommitmentsController_confirmDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Enregistre la dépense réelle et retire l’engagement",
+        "tags": [
+          "Engagements à venir"
+        ]
+      }
+    },
+    "/api/commitments/{id}/skip-due": {
+      "post": {
+        "operationId": "CommitmentsController_skipDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Retire l’engagement : la dépense n’a pas eu lieu",
+        "tags": [
+          "Engagements à venir"
+        ]
+      }
+    },
+    "/api/analysis": {
+      "get": {
+        "operationId": "AnalysisController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Historique réel, abonnements les plus chers, hausses et factures irrégulières",
+        "tags": [
+          "Analyses"
+        ]
+      }
+    },
     "/api/dashboard": {
       "get": {
         "operationId": "DashboardController_get",
@@ -1189,7 +1704,7 @@
   "info": {
     "title": "SubTrack API",
     "description": "API REST de SubTrack. L'authentification repose sur le cookie `subtrack_session` ; toute requête qui modifie des données doit porter l'en-tête `x-subtrack-client`.",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "contact": {}
   },
   "tags": [],
@@ -2368,11 +2883,16 @@
             }
           },
           "expected": {
-            "description": "Prévision : échéances non confirmées du mois",
+            "description": "Prévision : échéances non confirmées du mois et part estimée d’après les limites de budget",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MoneyDto"
             }
+          },
+          "reserved": {
+            "type": "string",
+            "example": "120.00",
+            "description": "Part de `expected` venant des limites de budget, en CAD"
           },
           "spentFixed": {
             "type": "array",
@@ -2399,6 +2919,7 @@
           "expenses",
           "spent",
           "expected",
+          "reserved",
           "spentFixed",
           "spentVariable",
           "byCategory"
@@ -2560,6 +3081,617 @@
           "amount"
         ]
       },
+      "BudgetCategoryDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedExpenseCategory"
+              }
+            ]
+          },
+          "limit": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null sans limite"
+          },
+          "spent": {
+            "type": "string",
+            "description": "Réel"
+          },
+          "scheduled": {
+            "type": "string",
+            "description": "Prévision : échéances non confirmées du mois"
+          },
+          "remaining": {
+            "type": "string",
+            "nullable": true,
+            "description": "Limite moins dépensé et prévu. Négatif en cas de dépassement."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "AT_RISK",
+              "OVER"
+            ],
+            "description": "OVER : déjà dépassée. AT_RISK : dépassée si les échéances ont lieu."
+          }
+        },
+        "required": [
+          "category",
+          "limit",
+          "spent",
+          "scheduled",
+          "remaining",
+          "status"
+        ]
+      },
+      "BudgetOverviewDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-01"
+          },
+          "categories": {
+            "description": "En CAD, limites les plus entamées en premier",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetCategoryDto"
+            }
+          },
+          "hasOtherCurrencies": {
+            "type": "boolean",
+            "description": "Vrai si des dépenses dans d'autres devises sont exclues"
+          }
+        },
+        "required": [
+          "month",
+          "categories",
+          "hasOtherCurrencies"
+        ]
+      },
+      "ProjectedMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-01"
+          },
+          "income": {
+            "type": "string"
+          },
+          "spending": {
+            "type": "string"
+          },
+          "net": {
+            "type": "string"
+          },
+          "endBalance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "month",
+          "income",
+          "spending",
+          "net",
+          "endBalance"
+        ]
+      },
+      "LowestBalanceDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "amount"
+        ]
+      },
+      "BalanceDto": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "string",
+            "description": "Solde relevé"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "estimated": {
+            "type": "string",
+            "description": "Solde relevé et mouvements réels depuis"
+          }
+        },
+        "required": [
+          "recorded",
+          "asOf",
+          "estimated"
+        ]
+      },
+      "ForecastDto": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "description": "Mois en cours, puis douze mois complets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectedMonthDto"
+            }
+          },
+          "savingsCapacity": {
+            "type": "string",
+            "description": "Moyenne mensuelle sur les douze mois complets"
+          },
+          "lowest": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LowestBalanceDto"
+              }
+            ]
+          },
+          "balance": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BalanceDto"
+              }
+            ]
+          },
+          "hasIncome": {
+            "type": "boolean",
+            "description": "Faux si aucun revenu net récurrent n’est connu"
+          },
+          "unconfirmedCount": {
+            "type": "number",
+            "description": "Échéances arrivées et non confirmées"
+          },
+          "hasOtherCurrencies": {
+            "type": "boolean",
+            "description": "Vrai si des montants prévus dans d'autres devises sont exclus"
+          }
+        },
+        "required": [
+          "months",
+          "savingsCapacity",
+          "lowest",
+          "balance",
+          "hasIncome",
+          "unconfirmedCount",
+          "hasOtherCurrencies"
+        ]
+      },
+      "SaveLimitDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "SaveBalanceDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "-120.00"
+          },
+          "asOf": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "amount",
+          "asOf"
+        ]
+      },
+      "CommitmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedExpenseCategory"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "plannedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "intervalUnit": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "decided": {
+            "type": "boolean",
+            "description": "Compté dans les prévisions. Sinon, simple hypothèse."
+          },
+          "isDue": {
+            "type": "boolean",
+            "description": "La date prévue est arrivée ou passée"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "amount",
+          "currency",
+          "plannedOn",
+          "intervalUnit",
+          "intervalCount",
+          "decided",
+          "isDue",
+          "description"
+        ]
+      },
+      "ProjectionDto": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "description": "Mois en cours, puis douze mois complets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectedMonthDto"
+            }
+          },
+          "savingsCapacity": {
+            "type": "string",
+            "description": "Moyenne mensuelle sur les douze mois complets"
+          },
+          "lowest": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LowestBalanceDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "months",
+          "savingsCapacity",
+          "lowest"
+        ]
+      },
+      "SimulationDto": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "description": "Sans les engagements simulés",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectionDto"
+              }
+            ]
+          },
+          "after": {
+            "description": "Avec les engagements simulés",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectionDto"
+              }
+            ]
+          },
+          "cost": {
+            "type": "string",
+            "description": "Coût des engagements simulés sur la période, en CAD"
+          },
+          "coveredByLimits": {
+            "type": "string",
+            "description": "Part du coût déjà prévue par vos limites de budget"
+          },
+          "limitsExceeded": {
+            "description": "Limites dépassées par la simulation, au pire mois de la période",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetCategoryDto"
+            }
+          },
+          "hasIncome": {
+            "type": "boolean",
+            "description": "Faux si aucun revenu net récurrent n’est connu"
+          },
+          "excludedCount": {
+            "type": "number",
+            "description": "Engagements simulés exclus car ils ne sont pas en CAD"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "cost",
+          "coveredByLimits",
+          "limitsExceeded",
+          "hasIncome",
+          "excludedCount"
+        ]
+      },
+      "SaveCommitmentDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CAD",
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedExpenseCategory"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "plannedOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          },
+          "intervalUnit": {
+            "nullable": true,
+            "description": "Absente pour une dépense unique",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalUnit"
+              }
+            ]
+          },
+          "intervalCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366,
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "currency",
+          "name",
+          "category",
+          "amount",
+          "plannedOn"
+        ]
+      },
+      "DecisionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "subscription",
+              "expense",
+              "commitment"
+            ],
+            "description": "Ce que l’engagement est devenu"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "HistoryMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-01"
+          },
+          "received": {
+            "type": "string"
+          },
+          "spent": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "received",
+          "spent"
+        ]
+      },
+      "SubscriptionCostDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "usage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageLevel"
+              }
+            ]
+          },
+          "monthly": {
+            "type": "string"
+          },
+          "annual": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "usage",
+          "monthly",
+          "annual"
+        ]
+      },
+      "RisingCategoryDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedExpenseCategory"
+              }
+            ]
+          },
+          "lastMonth": {
+            "type": "string",
+            "description": "Dernier mois complet"
+          },
+          "average": {
+            "type": "string",
+            "description": "Moyenne des trois mois précédents"
+          }
+        },
+        "required": [
+          "category",
+          "lastMonth",
+          "average"
+        ]
+      },
+      "IrregularBillDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "subscription",
+              "expense",
+              "income",
+              "commitment"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Prochaine échéance"
+          },
+          "total": {
+            "type": "string",
+            "description": "Total des échéances sur douze mois"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "date",
+          "total"
+        ]
+      },
+      "AnalysisDto": {
+        "type": "object",
+        "properties": {
+          "history": {
+            "description": "Réel : six derniers mois, mois en cours compris",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryMonthDto"
+            }
+          },
+          "subscriptions": {
+            "description": "Abonnements actifs, du plus cher au moins cher",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionCostDto"
+            }
+          },
+          "rising": {
+            "nullable": true,
+            "description": "Null tant que quatre mois complets ne sont pas enregistrés",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RisingCategoryDto"
+            }
+          },
+          "irregularBills": {
+            "description": "Échéances des douze prochains mois qui ne reviennent pas chaque mois",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IrregularBillDto"
+            }
+          },
+          "monthlySetAside": {
+            "type": "string",
+            "description": "Somme mensuelle qui couvre ces échéances"
+          }
+        },
+        "required": [
+          "history",
+          "subscriptions",
+          "rising",
+          "irregularBills",
+          "monthlySetAside"
+        ]
+      },
       "MonthSummaryDto": {
         "type": "object",
         "properties": {
@@ -2585,11 +3717,15 @@
             }
           },
           "spendingExpected": {
-            "description": "Prévision, abonnements compris",
+            "description": "Prévision, abonnements et reste des limites de budget compris",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MoneyDto"
             }
+          },
+          "reserved": {
+            "type": "string",
+            "description": "Part de `spendingExpected` venant des limites de budget, en CAD"
           },
           "balance": {
             "description": "Réel : reçu moins dépensé",
@@ -2611,8 +3747,41 @@
           "incomeExpected",
           "spent",
           "spendingExpected",
+          "reserved",
           "balance",
           "projectedBalance"
+        ]
+      },
+      "BudgetSummaryDto": {
+        "type": "object",
+        "properties": {
+          "estimatedBalance": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null si aucun solde n’a été relevé"
+          },
+          "monthEndBalance": {
+            "type": "string",
+            "nullable": true
+          },
+          "savingsCapacity": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null si aucun revenu net récurrent n’est connu"
+          },
+          "alerts": {
+            "description": "Limites dépassées ou sur le point de l’être",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "estimatedBalance",
+          "monthEndBalance",
+          "savingsCapacity",
+          "alerts"
         ]
       },
       "CategoryCostDto": {
@@ -2700,12 +3869,13 @@
             "enum": [
               "subscription",
               "expense",
-              "income"
+              "income",
+              "commitment"
             ]
           },
           "id": {
             "type": "string",
-            "description": "Identifiant de l'abonnement, de la dépense récurrente ou de la source"
+            "description": "Identifiant de l'abonnement, de la dépense récurrente, de la source ou de l'engagement"
           },
           "name": {
             "type": "string"
@@ -2762,6 +3932,9 @@
           "month": {
             "$ref": "#/components/schemas/MonthSummaryDto"
           },
+          "budget": {
+            "$ref": "#/components/schemas/BudgetSummaryDto"
+          },
           "subscriptions": {
             "$ref": "#/components/schemas/SubscriptionSummaryDto"
           },
@@ -2780,7 +3953,7 @@
             }
           },
           "forecast": {
-            "description": "Prévision des dépenses récurrentes, 12 prochains mois complets",
+            "description": "Prévision des dépenses, limites de budget comprises, 12 prochains mois complets",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ForecastMonthDto"
@@ -2791,6 +3964,7 @@
           "today",
           "isEmpty",
           "month",
+          "budget",
           "subscriptions",
           "toConfirm",
           "next30Days",

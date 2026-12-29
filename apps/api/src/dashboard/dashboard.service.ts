@@ -1,28 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { addDays, addMonths, monthOf, todayIn, type IsoDate } from '../common/dates.js';
+import { Injectable } from '@nestjs/common';
+import { BudgetService } from '../budget/budget.service.js';
+import { addDays, addMonths, monthOf, startOfMonth, type IsoDate } from '../common/dates.js';
 import { CurrencyTotals, formatAmount, PRIMARY_CURRENCY, type MoneyDto } from '../common/money.js';
-import { annualAmount, monthlyAmount, occurrences, type DueSchedule } from '../common/recurrence.js';
-import { dueScheduleOf } from '../common/recurring.js';
-import { APP_CONFIG, type AppConfig } from '../config/env.js';
+import { annualAmount, datesUntil, monthlyAmount } from '../common/recurrence.js';
 import { ExpensesService } from '../expenses/expenses.service.js';
-import type { Prisma, Subscription } from '../generated/prisma/client.js';
+import type { Subscription } from '../generated/prisma/client.js';
 import type { SubscriptionCategory } from '../generated/prisma/enums.js';
 import { IncomesService } from '../incomes/incomes.service.js';
+import { FORECAST_MONTHS, monthOutlook, type Plan, type PlannedItem } from '../planning/plan.js';
+import { PlanningService } from '../planning/planning.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { intervalOf, scheduleOf } from '../subscriptions/subscriptions.mapper.js';
-import type { DashboardDto, DueItemDto, DueKind, SubscriptionSummaryDto } from './dashboard.dto.js';
-
-const FORECAST_MONTHS = 12;
-
-interface PlannedItem {
-  kind: DueKind;
-  id: string;
-  name: string;
-  currency: string;
-  amount: Prisma.Decimal;
-  isGross: boolean;
-  schedule: DueSchedule;
-}
+import { intervalOf } from '../subscriptions/subscriptions.mapper.js';
+import type { DashboardDto, DueItemDto, SubscriptionSummaryDto } from './dashboard.dto.js';
 
 @Injectable()
 export class DashboardService {
@@ -30,53 +19,51 @@ export class DashboardService {
     private readonly prisma: PrismaService,
     private readonly incomes: IncomesService,
     private readonly expenses: ExpensesService,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly planning: PlanningService,
+    private readonly budget: BudgetService,
   ) {}
 
   async get(userId: string): Promise<DashboardDto> {
-    const today = todayIn(this.config.timezone);
+    const today = this.planning.today();
     const month = monthOf(today);
-    const [subscriptions, recurring, sources, income, spending] = await Promise.all([
+    const [subscriptions, plan, income, spending, budget, forecast] = await Promise.all([
       this.prisma.subscription.findMany({ where: { userId, archivedAt: null }, orderBy: { name: 'asc' } }),
-      this.prisma.recurringExpense.findMany({ where: { userId }, orderBy: { name: 'asc' } }),
-      this.incomes.listEstimated(userId),
+      this.planning.loadPlan(userId),
       this.incomes.overview(userId, month),
       this.expenses.overview(userId, month),
+      this.budget.overview(userId, month),
+      this.budget.forecast(userId),
     ]);
-
-    const planned: PlannedItem[] = [];
-    const plan = (item: Omit<PlannedItem, 'schedule'>, schedule: DueSchedule | null) => {
-      if (schedule) planned.push({ ...item, schedule });
-    };
-    for (const row of subscriptions) {
-      const { id, name, currency, price: amount } = row;
-      plan({ kind: 'subscription', id, name, currency, amount, isGross: false }, scheduleOf(row));
-    }
-    for (const row of recurring) {
-      const { id, name, currency, amount } = row;
-      plan({ kind: 'expense', id, name, currency, amount, isGross: false }, dueScheduleOf(row));
-    }
-    for (const { source, estimate } of sources) {
-      const { id, name, currency } = source;
-      const isGross = estimate.kind === 'GROSS';
-      plan({ kind: 'income', id, name, currency, amount: estimate.amount, isGross }, dueScheduleOf(source));
-    }
 
     return {
       today,
       isEmpty:
-        subscriptions.length + recurring.length + sources.length + income.receipts.length + spending.expenses.length === 0,
+        subscriptions.length +
+          spending.recurring.length +
+          income.sources.length +
+          income.receipts.length +
+          spending.expenses.length +
+          plan.items.length +
+          plan.limits.size ===
+          0 && !forecast.balance,
       month: {
         received: income.received,
         incomeExpected: income.expected,
         spent: spending.spent,
         spendingExpected: spending.expected,
+        reserved: spending.reserved,
         balance: balance([income.received], [spending.spent]),
         projectedBalance: balance([income.received, income.expected], [spending.spent, spending.expected]),
       },
+      budget: {
+        estimatedBalance: forecast.balance?.estimated ?? null,
+        monthEndBalance: forecast.months[0]?.endBalance ?? null,
+        savingsCapacity: forecast.hasIncome ? forecast.savingsCapacity : null,
+        alerts: budget.categories.filter(({ status }) => status !== 'OK'),
+      },
       subscriptions: summarize(subscriptions),
-      ...upcoming(planned, today),
-      forecast: forecast(planned, month.start),
+      ...upcoming(plan.items, today),
+      forecast: spendingForecast(plan, today),
     };
   }
 }
@@ -120,29 +107,20 @@ function summarize(subscriptions: Subscription[]): SubscriptionSummaryDto {
 function upcoming(planned: PlannedItem[], today: IsoDate): Pick<DashboardDto, 'toConfirm' | 'next30Days'> {
   const toConfirm: DueItemDto[] = [];
   const next30Days: DueItemDto[] = [];
-  for (const { schedule, amount, ...item } of planned) {
-    const toDue = (date: IsoDate): DueItemDto => ({ ...item, amount: formatAmount(amount), date });
+  for (const { schedule, amount, kind, id, name, currency, isGross } of planned) {
+    const toDue = (date: IsoDate): DueItemDto => ({ kind, id, name, currency, isGross, amount: formatAmount(amount), date });
     if (schedule.next <= today) toConfirm.push(toDue(schedule.next));
-    const dates = occurrences(schedule, schedule.next, addDays(today, 30)).filter((date) => date > today);
+    const dates = datesUntil(schedule, addDays(today, 30)).filter((date) => date > today);
     next30Days.push(...dates.map(toDue));
   }
   const byDate = (a: DueItemDto, b: DueItemDto) => a.date.localeCompare(b.date);
   return { toConfirm: toConfirm.sort(byDate), next30Days: next30Days.sort(byDate) };
 }
 
-function forecast(planned: PlannedItem[], monthStart: IsoDate): DashboardDto['forecast'] {
-  const months = new Map(
-    Array.from({ length: FORECAST_MONTHS }, (_, index) => [
-      addMonths(monthStart, index + 1).slice(0, 7),
-      new CurrencyTotals(),
-    ]),
-  );
-  const { end } = monthOf(addMonths(monthStart, FORECAST_MONTHS));
-  for (const { kind, schedule, currency, amount } of planned) {
-    if (kind === 'income') continue;
-    for (const date of occurrences(schedule, schedule.next, end)) {
-      months.get(date.slice(0, 7))?.add(currency, amount);
-    }
-  }
-  return [...months].map(([month, totals]) => ({ month, total: totals.toJSON() }));
+function spendingForecast(plan: Plan, today: IsoDate): DashboardDto['forecast'] {
+  return Array.from({ length: FORECAST_MONTHS }, (_, index) => {
+    const month = monthOf(addMonths(startOfMonth(today), index + 1));
+    const { scheduled, reserved } = monthOutlook(plan, month, today);
+    return { month: month.start.slice(0, 7), total: scheduled.add(PRIMARY_CURRENCY, reserved).toJSON() };
+  });
 }

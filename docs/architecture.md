@@ -19,6 +19,10 @@ Le navigateur ne parle qu'à `web`, qui relaie `/api` vers `api`. Une seule orig
 | `apps/api/src/subscriptions` | Abonnements et paiements |
 | `apps/api/src/incomes` | Revenus récurrents, sommes reçues et estimation |
 | `apps/api/src/expenses` | Dépenses récurrentes et réelles, abonnements compris |
+| `apps/api/src/planning` | Tout ce qui est prévu : échéances, limites, solde estimé et projection. `plan.ts` ne contient que des fonctions pures |
+| `apps/api/src/budget` | Limites par catégorie, solde et prévisions |
+| `apps/api/src/commitments` | Engagements à l'étude, simulation et décision |
+| `apps/api/src/analysis` | Historique, hausses et factures irrégulières |
 | `apps/api/src/dashboard` | Indicateurs et prévisions |
 | `apps/api/src/common` | Dates, montants, récurrence, confirmation d'échéance et validations partagées |
 | `apps/api/prisma` | Schéma et migrations |
@@ -36,6 +40,8 @@ Pour livrer un module prévu : créer sa route dans `app/(app)`, puis retirer so
 - **Confirmation d'une échéance** : le client renvoie la date affichée. La mise à jour est conditionnelle, donc un double clic ne crée qu'un paiement.
 - **Prévision et réel** : deux tables distinctes (`RecurringExpense` et `Expense`, `IncomeSource` et `IncomeReceipt`). Supprimer une récurrence garde l'historique réel.
 - **Abonnements dans les dépenses** : leurs paiements sont ajoutés à la lecture, sans être copiés.
+- **Une seule source pour le prévu** : `PlanningService` alimente le dashboard, les dépenses, le budget et la simulation, pour que deux écrans ne donnent jamais deux chiffres différents.
+- **Engagement récurrent décidé** : il est converti en abonnement ou en dépense récurrente, puis supprimé, pour n'exister qu'à un endroit.
 - **Modification par `PUT`** : le formulaire envoie toujours l'objet entier, ce qui garde les règles entre champs au même endroit.
 - **Prisma 7** : Prisma 8 change en profondeur les API et les migrations. La migration sera évaluée séparément.
 

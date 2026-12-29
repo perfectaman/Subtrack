@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Select } from '@/components/ui/field';
 import { EXPENSE_NATURES, expensesQuery, REPORTED_CATEGORIES, type Expense } from '@/lib/expenses';
-import { formatDate, formatMoney, formatMonth, localToday, visibleTotals } from '@/lib/format';
+import { expectedNote, formatDate, formatMoney, formatMonth, localToday } from '@/lib/format';
 import { usePanel } from '@/lib/use-panel';
 import { ExpenseForm, RecurringExpenseForm } from './expense-forms';
 
@@ -69,7 +69,7 @@ export function ExpensesPage() {
           <Figure
             label={`Dépensé en ${formatMonth(data.month)}`}
             totals={data.spent}
-            note={`Encore prévu : ${visibleTotals(data.expected).map(formatMoney).join(' et ')}`}
+            note={expectedNote(data.expected, data.reserved)}
           />
           <Figure label="Dépenses fixes" totals={data.spentFixed} note="Abonnements compris" />
           <Figure label="Dépenses variables" totals={data.spentVariable} />

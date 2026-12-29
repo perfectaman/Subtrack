@@ -10,7 +10,7 @@ import type { DueItem } from '@/lib/dashboard';
 import { formatDate, localToday } from '@/lib/format';
 import { useSave } from '@/lib/use-save';
 
-const PATHS = { subscription: '/subscriptions', expense: '/expenses/recurring', income: '/incomes/sources' };
+const PATHS = { subscription: '/subscriptions', expense: '/expenses/recurring', income: '/incomes/sources', commitment: '/commitments' };
 
 const OUTGOING = {
   amount: 'Montant payé',
@@ -19,6 +19,7 @@ const OUTGOING = {
   done: 'Paiement enregistré',
   skip: 'Aucun prélèvement',
 };
+const PURCHASE = { ...OUTGOING, submit: 'Enregistrer la dépense', done: 'Dépense enregistrée', skip: "N'a pas eu lieu" };
 const INCOMING = {
   amount: 'Montant reçu',
   date: 'Date de réception',
@@ -27,10 +28,12 @@ const INCOMING = {
   skip: 'Rien reçu',
 };
 
+const LABELS = { subscription: OUTGOING, expense: OUTGOING, commitment: PURCHASE, income: INCOMING };
+
 /** Transforme une échéance prévue en montant réel, ou la passe s'il ne s'est rien produit. */
 export function SettleDue({ due }: { due: DueItem }) {
   const [open, setOpen] = useState(false);
-  const labels = due.kind === 'income' ? INCOMING : OUTGOING;
+  const labels = LABELS[due.kind];
   const path = `${PATHS[due.kind]}/${due.id}`;
   const done = (message: string) => () => {
     setOpen(false);
@@ -42,7 +45,7 @@ export function SettleDue({ due }: { due: DueItem }) {
   );
   const skip = useSave(
     () => api<void>(`${path}/skip-due`, { method: 'POST', body: { dueDate: due.date } }),
-    done('Échéance passée'),
+    done(due.kind === 'commitment' ? 'Engagement retiré' : 'Échéance passée'),
   );
   const pending = confirm.isPending || skip.isPending;
 

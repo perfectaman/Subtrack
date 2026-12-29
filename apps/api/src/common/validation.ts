@@ -42,6 +42,16 @@ export const IsAmount = (label: string) =>
     }),
   );
 
+/** Comme `IsAmount`, mais accepte un solde négatif. */
+export const IsSignedAmount = (label: string) =>
+  applyDecorators(
+    ApiProperty({ example: '-120.00' }),
+    mapString((value) => value.replace(/\s/g, '').replace(',', '.').replace(/^[−–]/, '-')),
+    Matches(/^-?\d{1,8}(\.\d{1,2})?$/, {
+      message: `${label} : montant avec deux décimales au plus, par exemple 1250,75 ou -40.`,
+    }),
+  );
+
 export const IsName = (message: string) =>
   applyDecorators(
     ApiProperty({ maxLength: 120 }),

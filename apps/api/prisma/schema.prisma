@@ -23,6 +23,9 @@ model User {
   incomeReceipts    IncomeReceipt[]
   recurringExpenses RecurringExpense[]
   expenses          Expense[]
+  budgetLimits      BudgetLimit[]
+  accountBalance    AccountBalance?
+  commitments       Commitment[]
 }
 
 /// Seule l'empreinte SHA-256 du jeton est conservée, jamais le jeton.
@@ -264,4 +267,68 @@ model Expense {
 
   @@index([userId, spentOn])
   @@index([recurringId])
+}
+
+/// Catégories de dépenses vues par le budget. Les abonnements en forment une à part.
+enum ReportedExpenseCategory {
+  RENT
+  ELECTRICITY
+  INTERNET
+  PHONE
+  INSURANCE
+  GROCERIES
+  TRANSPORT
+  FUEL
+  CAR
+  HEALTH
+  FAMILY
+  LEISURE
+  DEBT
+  OTHER
+  SUBSCRIPTIONS
+}
+
+/// Montant à ne pas dépasser chaque mois dans une catégorie, en dollars canadiens.
+model BudgetLimit {
+  id        String                  @id @default(uuid(7)) @db.Uuid
+  userId    String                  @db.Uuid
+  category  ReportedExpenseCategory
+  amount    Decimal                 @db.Decimal(10, 2)
+  createdAt DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime                @updatedAt @db.Timestamptz(3)
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category])
+}
+
+/// Solde relevé par l'utilisateur, en dollars canadiens. Peut être négatif (découvert).
+model AccountBalance {
+  userId     String   @id @db.Uuid
+  amount     Decimal  @db.Decimal(10, 2)
+  asOf       DateTime @db.Date
+  /// Moment de la saisie : départage les mouvements datés du même jour.
+  recordedAt DateTime @default(now()) @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Engagement futur. Simple hypothèse tant que `decided` est faux.
+model Commitment {
+  id            String                  @id @default(uuid(7)) @db.Uuid
+  userId        String                  @db.Uuid
+  name          String                  @db.VarChar(120)
+  category      ReportedExpenseCategory
+  amount        Decimal                 @db.Decimal(10, 2)
+  currency      String                  @default("CAD") @db.Char(3)
+  plannedOn     DateTime                @db.Date
+  /// Vides pour un achat ou une facture unique.
+  intervalUnit  IntervalUnit?
+  intervalCount Int?
+  /// Réservé aux dépenses uniques : un engagement récurrent décidé devient un abonnement ou une dépense récurrente.
+  decided       Boolean                 @default(false)
+  description   String?                 @db.VarChar(2000)
+  createdAt     DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime                @updatedAt @db.Timestamptz(3)
+  user          User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

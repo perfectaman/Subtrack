@@ -3,33 +3,88 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { CategoryBreakdown } from '@/components/category-breakdown';
-import { Figure, Figures } from '@/components/figure';
+import { LimitBadge } from '@/components/budget/limit-row';
+import { Figure, Figures, FigureText } from '@/components/figure';
 import { LoadError } from '@/components/load-error';
 import { SettleDue } from '@/components/settle-due';
 import { Button } from '@/components/ui/button';
 import { dashboardQuery, type DashboardData } from '@/lib/dashboard';
-import { formatDate, formatMoney, formatMonth, visibleTotals, type Money } from '@/lib/format';
+import { REPORTED_CATEGORIES } from '@/lib/expenses';
+import { expectedNote, formatCad, formatDate, formatMoney, formatMonth, formatTotals } from '@/lib/format';
 import { CATEGORIES } from '@/lib/subscriptions';
 import { ForecastChart } from './forecast-chart';
 import { PaymentRibbon } from './payment-ribbon';
 import { PlannedSections } from './planned-sections';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
-const list = (totals: Money[]) => visibleTotals(totals).map(formatMoney).join(' et ');
 
 function MonthFigures({ data: { month, today } }: { data: DashboardData }) {
   return (
     <section>
       <h2 className="mb-3 first-letter:uppercase">{formatMonth(today.slice(0, 7))}</h2>
       <Figures className="sm:grid-cols-3">
-        <Figure label="Revenus reçus" totals={month.received} note={`Encore prévu : ${list(month.incomeExpected)}`} />
-        <Figure label="Dépenses" totals={month.spent} note={`Encore prévu : ${list(month.spendingExpected)}`} />
+        <Figure label="Revenus reçus" totals={month.received} note={`Encore prévu : ${formatTotals(month.incomeExpected)}`} />
+        <Figure label="Dépenses" totals={month.spent} note={expectedNote(month.spendingExpected, month.reserved)} />
         <Figure
           label="Revenus moins dépenses"
           totals={month.balance}
-          note={`Prévu à la fin du mois : ${list(month.projectedBalance)}`}
+          note={`Prévu à la fin du mois : ${formatTotals(month.projectedBalance)}`}
         />
       </Figures>
+    </section>
+  );
+}
+
+function BudgetFigures({ data: { budget } }: { data: DashboardData }) {
+  const { estimatedBalance, monthEndBalance, savingsCapacity, alerts } = budget;
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2>Budget</h2>
+        <Link href="/budget" className="text-sm text-primary underline-offset-4 hover:underline">
+          Voir le budget
+        </Link>
+      </div>
+      <Figures className="sm:grid-cols-3">
+        <FigureText
+          label="Solde estimé"
+          value={estimatedBalance ? formatCad(estimatedBalance) : 'Non renseigné'}
+          note={
+            estimatedBalance ? (
+              'D’après le dernier solde relevé'
+            ) : (
+              <Link href="/budget?ouvert=solde" className="text-primary underline-offset-4 hover:underline">
+                Indiquer le solde du compte
+              </Link>
+            )
+          }
+        />
+        <FigureText
+          label="Solde prévu à la fin du mois"
+          value={monthEndBalance ? formatCad(monthEndBalance) : '—'}
+          note="Échéances et limites comprises"
+        />
+        <FigureText
+          label="Capacité d’épargne par mois"
+          value={savingsCapacity ? formatCad(savingsCapacity) : '—'}
+          note={savingsCapacity ? 'Moyenne prévue sur 12 mois' : 'Demande un revenu récurrent'}
+        />
+      </Figures>
+      {alerts.length > 0 && (
+        <ul className="mt-3 divide-y rounded-lg border bg-card">
+          {alerts.map(({ category, limit, remaining, status }) => (
+            <li key={category} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5">
+              <Link href={`/budget?ouvert=${category}`} className="font-medium underline-offset-4 hover:underline">
+                {REPORTED_CATEGORIES[category]}
+              </Link>
+              <LimitBadge status={status} />
+              <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+                {formatCad(-Number(remaining))} au-dessus de {formatCad(limit ?? 0)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -142,6 +197,7 @@ export function Dashboard() {
           <>
             <ToConfirm items={data.toConfirm} />
             <MonthFigures data={data} />
+            <BudgetFigures data={data} />
             <PaymentRibbon today={data.today} payments={data.next30Days} />
             <SubscriptionFigures data={data} />
             <div className="grid items-start gap-5 xl:grid-cols-[3fr_2fr]">

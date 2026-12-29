@@ -49,11 +49,23 @@ export function nextOccurrence({ interval, anchor }: Schedule, after: IsoDate): 
   return date;
 }
 
+/** Dépense prévue une seule fois. */
+export interface OneOff {
+  interval: null;
+  next: IsoDate;
+}
+
 /** Échéances de `first` à `until` inclus. */
 export function occurrences(schedule: Schedule, first: IsoDate, until: IsoDate): IsoDate[] {
   const dates: IsoDate[] = [];
   for (let date = first; date <= until; date = nextOccurrence(schedule, date)) dates.push(date);
   return dates;
+}
+
+/** Échéances non confirmées jusqu'à `until` inclus, y compris celles qui sont passées. */
+export function datesUntil(schedule: DueSchedule | OneOff, until: IsoDate): IsoDate[] {
+  if (schedule.interval) return occurrences(schedule, schedule.next, until);
+  return schedule.next <= until ? [schedule.next] : [];
 }
 
 /**

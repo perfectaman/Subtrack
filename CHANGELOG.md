@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.4.0
+
+- Budget : limites mensuelles par catégorie, avec dépassements réels et prévus.
+- Solde du compte relevé à la main, puis estimé d'après les mouvements enregistrés.
+- Prévisions sur 12 mois : revenus, dépenses, solde de fin de mois, jour le plus bas et capacité d'épargne.
+- Abonnements à venir : simulation d'un ou plusieurs engagements, puis passage aux abonnements ou aux dépenses.
+- Analyses : réponses calculées sur les données enregistrées et historique de six mois.
+- Les limites de budget comptent dans « Encore prévu » et dans les prévisions, au rythme des jours restants pour le mois en cours.
+- Export JSON en version 3 : limites, solde et engagements compris.
+
 ## 0.3.1
 
 - Accès privé depuis un téléphone avec Tailscale : `activer-iphone.cmd` et guide.

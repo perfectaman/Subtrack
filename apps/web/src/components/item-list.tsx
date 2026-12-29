@@ -10,6 +10,7 @@ export function ItemRow({
   details,
   amount,
   amountNote,
+  leading,
   action,
   onOpen,
 }: {
@@ -17,11 +18,14 @@ export function ItemRow({
   details: ReactNode;
   amount: string;
   amountNote?: string;
+  /** Contrôle placé avant le nom, comme une case à cocher. */
+  leading?: ReactNode;
   action?: ReactNode;
   onOpen: () => void;
 }) {
   return (
-    <li className="relative flex items-center gap-4 px-4 py-3 hover:bg-muted/60">
+    <li className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-muted/60">
+      {leading && <div className="relative z-10">{leading}</div>}
       <div className="min-w-0 flex-1">
         <button
           type="button"
@@ -36,11 +40,12 @@ export function ItemRow({
         <div className="font-medium whitespace-nowrap">{amount}</div>
         {amountNote && <div className="text-[13px] text-muted-foreground">{amountNote}</div>}
       </div>
-      {action && <div className="relative">{action}</div>}
+      {/* Sur téléphone, l'action passe sous le nom pour ne pas le tronquer. */}
+      {action && <div className="relative max-sm:flex max-sm:basis-full max-sm:justify-end">{action}</div>}
     </li>
   );
 }
 
 export function EmptyList({ children }: { children: ReactNode }) {
-  return <p className="border-y py-8 text-center text-muted-foreground">{children}</p>;
+  return <div className="border-y py-8 text-center text-muted-foreground">{children}</div>;
 }

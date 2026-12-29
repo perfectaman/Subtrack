@@ -14,6 +14,7 @@ import {
 } from '@/lib/recurrence';
 
 const CUSTOM = 'custom';
+const ONCE = 'once';
 const HALF = 'col-span-2 sm:col-span-1';
 
 export function Options({ labels }: { labels: Record<string, string> }) {
@@ -87,12 +88,14 @@ function initialFrequency(value?: Recurrence): string {
   return index === -1 ? CUSTOM : String(index);
 }
 
-export function FrequencyFields({ value }: { value?: Recurrence }) {
-  const [frequency, setFrequency] = useState(() => initialFrequency(value));
+/** `once` : `true` propose « Une seule fois », `'selected'` le choisit d'emblée. */
+export function FrequencyFields({ value, once = false }: { value?: Recurrence; once?: boolean | 'selected' }) {
+  const [frequency, setFrequency] = useState(() => (once === 'selected' ? ONCE : initialFrequency(value)));
   return (
     <>
       <Field label="Fréquence" className={frequency === CUSTOM ? 'col-span-2' : undefined}>
         <Select name="frequency" value={frequency} onChange={(event) => setFrequency(event.target.value)}>
+          {once && <option value={ONCE}>Une seule fois</option>}
           {FREQUENCIES.map(({ label }, index) => (
             <option key={label} value={index}>
               {label}
@@ -121,6 +124,7 @@ export function FrequencyFields({ value }: { value?: Recurrence }) {
 export function readForm(form: HTMLFormElement): Record<string, unknown> {
   const { frequency, customCount, customUnit, ...fields } = Object.fromEntries(new FormData(form));
   if (frequency === undefined) return fields;
+  if (frequency === ONCE) return { ...fields, intervalUnit: null, intervalCount: null };
   const preset = FREQUENCIES[Number(frequency)];
   return {
     ...fields,
