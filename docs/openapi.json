@@ -1507,6 +1507,304 @@
         ]
       }
     },
+    "/api/savings": {
+      "get": {
+        "operationId": "SavingsController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Objectifs, somme épargnée et projection sur 12 mois, en CAD",
+        "tags": [
+          "Épargne"
+        ]
+      }
+    },
+    "/api/savings/goals": {
+      "post": {
+        "operationId": "SavingsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveGoalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute un objectif",
+        "tags": [
+          "Épargne"
+        ]
+      }
+    },
+    "/api/savings/goals/{id}": {
+      "get": {
+        "operationId": "SavingsController_details",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Objectif et historique de ses versements",
+        "tags": [
+          "Épargne"
+        ]
+      },
+      "put": {
+        "operationId": "SavingsController_replace",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveGoalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remplace un objectif",
+        "tags": [
+          "Épargne"
+        ]
+      },
+      "delete": {
+        "operationId": "SavingsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime un objectif et ses versements",
+        "tags": [
+          "Épargne"
+        ]
+      }
+    },
+    "/api/savings/goals/{id}/close": {
+      "post": {
+        "operationId": "SavingsController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Termine un objectif : ses versements prévus quittent les prévisions",
+        "tags": [
+          "Épargne"
+        ]
+      }
+    },
+    "/api/savings/goals/{id}/reopen": {
+      "post": {
+        "operationId": "SavingsController_reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Rouvre un objectif terminé",
+        "tags": [
+          "Épargne"
+        ]
+      }
+    },
+    "/api/savings/goals/{id}/movements": {
+      "post": {
+        "operationId": "SavingsController_addMovement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMovementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Enregistre un versement ou un retrait réel",
+        "tags": [
+          "Épargne"
+        ]
+      }
+    },
+    "/api/savings/goals/{id}/movements/{movementId}": {
+      "delete": {
+        "operationId": "SavingsController_removeMovement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "movementId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Retire un mouvement saisi par erreur",
+        "tags": [
+          "Épargne"
+        ]
+      }
+    },
     "/api/analysis": {
       "get": {
         "operationId": "AnalysisController_get",
@@ -1704,7 +2002,7 @@
   "info": {
     "title": "SubTrack API",
     "description": "API REST de SubTrack. L'authentification repose sur le cookie `subtrack_session` ; toute requête qui modifie des données doit porter l'en-tête `x-subtrack-client`.",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "contact": {}
   },
   "tags": [],
@@ -3167,7 +3465,12 @@
             "type": "string"
           },
           "net": {
-            "type": "string"
+            "type": "string",
+            "description": "Revenus moins dépenses, avant épargne"
+          },
+          "savings": {
+            "type": "string",
+            "description": "Versements encore prévus vers les objectifs d’épargne"
           },
           "endBalance": {
             "type": "string",
@@ -3179,6 +3482,7 @@
           "income",
           "spending",
           "net",
+          "savings",
           "endBalance"
         ]
       },
@@ -3252,6 +3556,10 @@
               }
             ]
           },
+          "plannedSavings": {
+            "type": "string",
+            "description": "Versements prévus chaque mois vers les objectifs non atteints"
+          },
           "hasIncome": {
             "type": "boolean",
             "description": "Faux si aucun revenu net récurrent n’est connu"
@@ -3270,6 +3578,7 @@
           "savingsCapacity",
           "lowest",
           "balance",
+          "plannedSavings",
           "hasIncome",
           "unconfirmedCount",
           "hasOtherCurrencies"
@@ -3434,6 +3743,10 @@
               "$ref": "#/components/schemas/BudgetCategoryDto"
             }
           },
+          "plannedSavings": {
+            "type": "string",
+            "description": "Versements prévus chaque mois vers les objectifs d’épargne"
+          },
           "hasIncome": {
             "type": "boolean",
             "description": "Faux si aucun revenu net récurrent n’est connu"
@@ -3449,6 +3762,7 @@
           "cost",
           "coveredByLimits",
           "limitsExceeded",
+          "plannedSavings",
           "hasIncome",
           "excludedCount"
         ]
@@ -3533,6 +3847,365 @@
         "required": [
           "kind",
           "id"
+        ]
+      },
+      "SavingsGoalKind": {
+        "type": "string",
+        "enum": [
+          "EMERGENCY",
+          "PERSONAL",
+          "HOME",
+          "CAR",
+          "TRAVEL",
+          "FAMILY",
+          "OTHER"
+        ]
+      },
+      "GoalDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SavingsGoalKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "initialAmount": {
+            "type": "string",
+            "description": "Épargné avant le premier versement enregistré"
+          },
+          "saved": {
+            "type": "string",
+            "description": "Réel"
+          },
+          "remaining": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "monthlyContribution": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REACHED",
+              "ON_TRACK",
+              "LATE",
+              "OVERDUE",
+              "OPEN"
+            ],
+            "description": "LATE : le versement prévu ne suffit pas pour la date limite. OVERDUE : date limite passée. OPEN : sans date limite ou sans versement prévu."
+          },
+          "requiredMonthly": {
+            "type": "string",
+            "nullable": true,
+            "description": "Versement mensuel qui permet de tenir la date limite"
+          },
+          "requiredWeekly": {
+            "type": "string",
+            "nullable": true,
+            "description": "Même objectif, par semaine"
+          },
+          "estimatedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Prévision : fin du mois où l’objectif sera atteint"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Terminé : plus aucun versement prévu"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "target",
+          "initialAmount",
+          "saved",
+          "remaining",
+          "percent",
+          "deadline",
+          "monthlyContribution",
+          "status",
+          "requiredMonthly",
+          "requiredWeekly",
+          "estimatedOn",
+          "closed",
+          "notes"
+        ]
+      },
+      "SavedMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-01"
+          },
+          "saved": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "saved"
+        ]
+      },
+      "SavingsOverviewDto": {
+        "type": "object",
+        "properties": {
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalDto"
+            }
+          },
+          "totalSaved": {
+            "type": "string",
+            "description": "Réel, objectifs terminés compris"
+          },
+          "savedThisMonth": {
+            "type": "string",
+            "description": "Réel : versements moins retraits du mois en cours"
+          },
+          "projection": {
+            "description": "Prévision à la fin du mois en cours, puis des 12 suivants",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedMonthDto"
+            }
+          }
+        },
+        "required": [
+          "goals",
+          "totalSaved",
+          "savedThisMonth",
+          "projection"
+        ]
+      },
+      "SaveGoalDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SavingsGoalKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "initialAmount": {
+            "type": "string",
+            "example": "16.99",
+            "nullable": true
+          },
+          "deadline": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date",
+            "nullable": true
+          },
+          "monthlyContribution": {
+            "type": "string",
+            "example": "16.99",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "target"
+        ]
+      },
+      "MovementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "description": "Négatif pour un retrait"
+          },
+          "movedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "movedOn"
+        ]
+      },
+      "GoalDetailsDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SavingsGoalKind"
+              }
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "initialAmount": {
+            "type": "string",
+            "description": "Épargné avant le premier versement enregistré"
+          },
+          "saved": {
+            "type": "string",
+            "description": "Réel"
+          },
+          "remaining": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "monthlyContribution": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REACHED",
+              "ON_TRACK",
+              "LATE",
+              "OVERDUE",
+              "OPEN"
+            ],
+            "description": "LATE : le versement prévu ne suffit pas pour la date limite. OVERDUE : date limite passée. OPEN : sans date limite ou sans versement prévu."
+          },
+          "requiredMonthly": {
+            "type": "string",
+            "nullable": true,
+            "description": "Versement mensuel qui permet de tenir la date limite"
+          },
+          "requiredWeekly": {
+            "type": "string",
+            "nullable": true,
+            "description": "Même objectif, par semaine"
+          },
+          "estimatedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Prévision : fin du mois où l’objectif sera atteint"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Terminé : plus aucun versement prévu"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "movements": {
+            "description": "Du plus récent au plus ancien",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovementDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "target",
+          "initialAmount",
+          "saved",
+          "remaining",
+          "percent",
+          "deadline",
+          "monthlyContribution",
+          "status",
+          "requiredMonthly",
+          "requiredWeekly",
+          "estimatedOn",
+          "closed",
+          "notes",
+          "movements"
+        ]
+      },
+      "AddMovementDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "DEPOSIT",
+              "WITHDRAWAL"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "movedOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "type",
+          "amount",
+          "movedOn"
         ]
       },
       "HistoryMonthDto": {
@@ -3769,6 +4442,10 @@
             "nullable": true,
             "description": "Null si aucun revenu net récurrent n’est connu"
           },
+          "plannedSavings": {
+            "type": "string",
+            "description": "Versements prévus chaque mois vers les objectifs non atteints"
+          },
           "alerts": {
             "description": "Limites dépassées ou sur le point de l’être",
             "type": "array",
@@ -3781,6 +4458,7 @@
           "estimatedBalance",
           "monthEndBalance",
           "savingsCapacity",
+          "plannedSavings",
           "alerts"
         ]
       },
@@ -3935,6 +4613,9 @@
           "budget": {
             "$ref": "#/components/schemas/BudgetSummaryDto"
           },
+          "savings": {
+            "$ref": "#/components/schemas/SavingsOverviewDto"
+          },
           "subscriptions": {
             "$ref": "#/components/schemas/SubscriptionSummaryDto"
           },
@@ -3965,6 +4646,7 @@
           "isEmpty",
           "month",
           "budget",
+          "savings",
           "subscriptions",
           "toConfirm",
           "next30Days",

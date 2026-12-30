@@ -41,3 +41,13 @@ Tout est en dollars canadiens. Les autres devises sont exclues et signalées à 
 - **Simulation** : compare les prévisions avec et sans les engagements cochés. Une date passée est ramenée à aujourd'hui, ou à la prochaine échéance si l'engagement est récurrent.
 - **Engagement décidé** : récurrent, il devient un abonnement ou une dépense récurrente. Unique, il reste une prévision jusqu'à la confirmation du montant réel.
 - **Catégories en hausse** : dernier mois complet comparé à la moyenne des trois mois précédents, seulement si ces quatre mois contiennent des dépenses.
+
+## Épargne
+
+- **Montant épargné** : épargne de départ, plus les versements, moins les retraits enregistrés. Il ne peut pas être négatif.
+- **Effet sur le compte** : un versement est retiré du solde estimé, un retrait y revient. L'épargne de départ n'y change rien. Relevez donc le solde du compte courant sans l'épargne.
+- **Montant par mois** : ce qui manque, réparti sur les fins de mois d'ici la date limite, mois en cours compris. Ce qui est déjà versé ce mois-ci fait partie du versement du mois.
+- **Montant par semaine** : ce qui manque, réparti sur les semaines entières restantes. Les deux montants sont arrondis au cent supérieur.
+- **Date estimée** : fin du mois du dernier versement au rythme prévu, sans intérêts.
+- **Prévisions** : les versements prévus sont placés en fin de mois et s'arrêtent quand l'objectif est atteint ou terminé.
+- **Capacité restante** : capacité d'épargne moins les versements mensuels prévus.

@@ -131,7 +131,7 @@ Pour un changement important, ouvrez d'abord une issue afin d'en discuter. Les r
 | V0.2 | Abonnements, paiements confirmés, prévisions, export | Terminé |
 | V0.3 | Revenus et dépenses | Terminé |
 | V0.4 | Budget, prévisions, abonnements à venir, analyses | Terminé |
-| V0.5 | Objectifs d'épargne | À faire |
+| V0.5 | Objectifs d'épargne | Terminé |
 | V0.6 | Connexion bancaire | À faire |
 | V0.7 | Centre de résiliation | À faire |
 | V0.8 | Notifications | À faire |
@@ -145,6 +145,7 @@ Les modules à faire apparaissent dans le menu avec leur version, sans donnée f
 - **Une annulation exige une preuve.** Le statut « Annulé » demande la date de confirmation du fournisseur.
 - **Un montant brut n'est jamais traité comme un montant net.** SubTrack ne calcule pas l'impôt : il attend la première somme réellement reçue.
 - **Les devises ne sont pas converties.** Aucun taux de change n'est connu de l'application.
+- **Épargner n'est pas dépenser.** Un versement quitte le solde du compte, mais ne compte pas dans les dépenses.
 - **Aucun numéro de carte.** Le champ « Repère » refuse les suites de huit chiffres ou plus.
 
 Pour signaler une faille, suivez [SECURITY.md](SECURITY.md). Licence [MIT](LICENSE).

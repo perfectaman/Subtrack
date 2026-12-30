@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.5.0
+
+- Épargne : objectifs avec montant cible, date limite, versement mensuel et progression.
+- Versements et retraits enregistrés par objectif, retirés du solde estimé ou rendus à celui-ci.
+- Montant à mettre de côté par mois et par semaine pour tenir une date, et date estimée au rythme prévu.
+- Versements prévus comptés dans le solde prévu, avec un avertissement s'ils dépassent la capacité d'épargne.
+- Dashboard : montant épargné, épargne du mois, capacité restante et objectifs en cours.
+- Export JSON en version 4 : objectifs et versements compris.
+
 ## 0.4.0
 
 - Budget : limites mensuelles par catégorie, avec dépassements réels et prévus.

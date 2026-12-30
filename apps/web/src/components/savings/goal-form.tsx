@@ -32,7 +32,7 @@ export function GoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void }) 
       <Field label="Date limite" hint="Facultative.">
         <Input name="deadline" type="date" defaultValue={goal?.deadline ?? ''} />
       </Field>
-      <Field label="Versement par mois (CAD)" hint="Facultatif. Compté dans vos prévisions.">
+      <Field label="Versement mensuel" hint="Facultatif. Compté dans vos prévisions.">
         <Input name="monthlyContribution" {...amount} defaultValue={decimal(goal?.monthlyContribution)} />
       </Field>
       <Field label="Notes" className="col-span-2">
