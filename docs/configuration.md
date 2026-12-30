@@ -34,8 +34,8 @@ Toutes les valeurs se trouvent dans `.env`, à la racine. L'API refuse de démar
 Tout est en dollars canadiens. Les autres devises sont exclues et signalées à l'écran.
 
 - **Solde estimé** : solde relevé, plus les revenus et moins les dépenses datés après le relevé. Le jour du relevé, seuls comptent les mouvements saisis après lui.
-- **Carte de crédit** : un achat est retiré du solde à sa date, et non au paiement de la carte.
-- **Capacité d'épargne** : revenus moins dépenses prévus, en moyenne sur les 12 prochains mois complets. Elle n'est affichée que si un revenu net récurrent est connu.
+- **Carte de crédit** : un achat lié à une carte suivie n'est retiré du solde qu'au paiement de la carte. Sans carte suivie, il est retiré à sa date.
+- **Capacité d'épargne** : revenus moins dépenses et paiements de cartes prévus, en moyenne sur les 12 prochains mois complets. Elle n'est affichée que si un revenu net récurrent est connu.
 - **Solde le plus bas** : suivi jour par jour. Le même jour, les sorties passent avant les rentrées. Les dépenses estimées d'après les limites sont placées en fin de mois.
 - **Échéances non confirmées** : celles du mois en cours restent prévues, celles des mois précédents sont ignorées. Confirmez-les pour garder un solde juste.
 - **Simulation** : compare les prévisions avec et sans les engagements cochés. Une date passée est ramenée à aujourd'hui, ou à la prochaine échéance si l'engagement est récurrent.
@@ -51,3 +51,26 @@ Tout est en dollars canadiens. Les autres devises sont exclues et signalées à 
 - **Date estimée** : fin du mois du dernier versement au rythme prévu, sans intérêts.
 - **Prévisions** : les versements prévus sont placés en fin de mois et s'arrêtent quand l'objectif est atteint ou terminé.
 - **Capacité restante** : capacité d'épargne moins les versements mensuels prévus.
+
+## Cartes de crédit
+
+- **Solde dû** : solde relevé, plus les achats liés à la carte, moins les paiements enregistrés depuis. Les intérêts n'y sont pas ajoutés : relevez de nouveau le solde quand la banque les applique.
+- **Paiement** : il réduit la carte et le solde estimé du compte. Ce n'est pas une dépense, car les achats en sont déjà.
+- **Utilisation** : solde divisé par limite. Faible sous 30 %, modérée sous 60 %, élevée sous 90 %, puis proche de la limite. Le seuil de 30 % vient de l'[ACFC](https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-score/improve-credit-score.html), les deux autres sont des repères de SubTrack.
+- **Prévisions** : le paiement prévu (minimum, montant fixe ou solde entier) sort du compte à chaque échéance, jusqu'à ce que le solde du jour soit remboursé. Les achats à venir sont supposés payés à leur date.
+- **Échéances passées** : un seul paiement les régularise, et la suivante est placée après aujourd'hui.
+- **Intérêts par mois** : solde multiplié par le taux annuel, divisé par 12. C'est une estimation : les banques calculent au jour le jour.
+
+## Sécurité financière
+
+- **Dépenses mensuelles** : dépenses récurrentes, abonnements, reste des limites de budget et paiements minimums des cartes qui ont un solde, ramenés au mois.
+- **Essentiel par défaut** : loyer, électricité, internet, téléphone, assurances, alimentation, transport, essence, automobile, santé et dettes. Un abonnement ne l'est que s'il s'agit du téléphone ou d'internet. Chaque choix peut être changé.
+- **Argent disponible** : solde estimé du compte, autres comptes et espèces saisis, objectifs d'épargne ouverts marqués comme disponibles. Jamais le crédit.
+- **Obligations** : échéances arrivées et non confirmées, plus les engagements uniques décidés. Un engagement facultatif ne compte que dans « Mode de vie actuel ».
+- **Autonomie** : (argent disponible - obligations) / (dépenses - revenus maintenus), en mois, puis multiplié par 30,4375 pour les jours, arrondi à l'entier inférieur.
+- **Revenus maintenus** : seules les prestations le sont par défaut.
+- **Dette de carte** : seul le minimum est compté, et le solde restant dû est rappelé à l'écran.
+- **Jours gagnés** : autonomie au rythme actuel sans la dépense, moins l'autonomie avec elle.
+- **Fonds d'urgence** : somme des objectifs ouverts de ce type, comparée à 1, 3, 6, 9 et 12 mois de dépenses essentielles.
+- **Versement conseillé** : ce qui manque divisé par 12, sans dépasser la capacité d'épargne moins les versements prévus vers les autres objectifs.
+- **Catégories manquantes** : loyer, alimentation, électricité, téléphone, internet, assurances et transport sans aucun montant sont signalés.

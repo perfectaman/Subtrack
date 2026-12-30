@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.9.1
+
+- Cartes de crédit : solde, limite, taux, paiement minimum, échéance, part de la limite utilisée et paiements enregistrés. Jamais de numéro de carte.
+- Une dépense ou un abonnement peut être lié à une carte : l'achat augmente son solde, et le compte ne baisse qu'au paiement.
+- Paiements de cartes comptés dans les échéances, le solde prévu et la capacité d'épargne.
+- Sécurité financière : autonomie sans salaire en jours et en mois, selon trois scénarios, avec le détail du calcul et un simulateur.
+- Dépenses essentielles ou facultatives, revenus qui continueraient, autres comptes et espèces.
+- Fonds d'urgence : paliers de 1 à 12 mois de dépenses essentielles, versement conseillé et date estimée.
+- Dashboard : autonomie, fonds d'urgence, dettes de cartes et crédit utilisé.
+- Export JSON en version 5 : cartes, paiements, autres comptes et réglages compris.
+
 ## 0.5.0
 
 - Épargne : objectifs avec montant cible, date limite, versement mensuel et progression.

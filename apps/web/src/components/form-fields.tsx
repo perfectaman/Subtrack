@@ -1,7 +1,9 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Field, Input, Select } from '@/components/ui/field';
+import { cardLabel, cardsQuery } from '@/lib/cards';
 import {
   CURRENCIES,
   FREQUENCIES,
@@ -151,18 +153,44 @@ export function RecurringStatusFields({ item, dateLabel }: { item?: RecurringIte
   );
 }
 
-export function PaymentFields({ method, label }: { method?: PaymentMethod | null; label?: string | null }) {
+interface PaidItem {
+  paymentMethod: PaymentMethod | null;
+  paymentLabel: string | null;
+  cardId: string | null;
+}
+
+export function PaymentFields({ item }: { item?: PaidItem }) {
+  const [method, setMethod] = useState(item?.paymentMethod ?? '');
+  const { data } = useQuery(cardsQuery);
+  // Une carte fermée reste proposée si elle est déjà choisie, sinon l'enregistrement la retirerait.
+  const cards = data?.cards.filter(({ id, closed }) => !closed || id === item?.cardId) ?? [];
   return (
     <>
       <Field label="Moyen de paiement" className={HALF}>
-        <Select name="paymentMethod" defaultValue={method ?? ''}>
+        <Select name="paymentMethod" value={method} onChange={(event) => setMethod(event.target.value as PaymentMethod | '')}>
           <option value="">Non précisé</option>
           <Options labels={PAYMENT_METHODS} />
         </Select>
       </Field>
       <Field label="Repère" hint="Par exemple « Visa perso ». Jamais de numéro." className={HALF}>
-        <Input name="paymentLabel" maxLength={60} autoComplete="off" defaultValue={label ?? ''} />
+        <Input name="paymentLabel" maxLength={60} autoComplete="off" defaultValue={item?.paymentLabel ?? ''} />
       </Field>
+      {method === 'CREDIT_CARD' && cards.length > 0 && (
+        <Field
+          label="Carte suivie"
+          hint="L’achat s’ajoute au solde de la carte. Votre compte ne baisse qu’au paiement de la carte."
+          className="col-span-2"
+        >
+          <Select name="cardId" defaultValue={item?.cardId ?? ''}>
+            <option value="">Aucune</option>
+            {cards.map((card) => (
+              <option key={card.id} value={card.id}>
+                {cardLabel(card)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
     </>
   );
 }

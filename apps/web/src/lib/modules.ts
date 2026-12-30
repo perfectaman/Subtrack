@@ -4,10 +4,12 @@ import {
   CircleX,
   CreditCard,
   LayoutDashboard,
+  Landmark,
   PiggyBank,
   Receipt,
   Scale,
   Settings,
+  ShieldCheck,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -48,6 +50,8 @@ export const MODULES: AppModule[] = [
   { slug: 'budget', label: 'Budget', icon: Scale },
   { slug: 'a-venir', label: 'Abonnements à venir', icon: CalendarPlus },
   { slug: 'epargne', label: 'Épargne', icon: PiggyBank },
+  { slug: 'cartes', label: 'Cartes de crédit', icon: Landmark },
+  { slug: 'securite', label: 'Sécurité financière', icon: ShieldCheck },
   { slug: 'analyses', label: 'Analyses', icon: ChartNoAxesCombined },
   { slug: 'parametres', label: 'Paramètres', icon: Settings },
 ];

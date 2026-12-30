@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { formatPercent, UtilizationBadge } from '@/components/cards/utilization';
 import { CategoryBreakdown } from '@/components/category-breakdown';
 import { LimitBadge } from '@/components/budget/limit-row';
 import { Figure, Figures, FigureText } from '@/components/figure';
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { dashboardQuery, type DashboardData } from '@/lib/dashboard';
 import { REPORTED_CATEGORIES } from '@/lib/expenses';
 import { expectedNote, formatCad, formatDate, formatMoney, formatMonth, formatTotals } from '@/lib/format';
+import { autonomyText, formatMonths } from '@/lib/safety';
 import { CATEGORIES } from '@/lib/subscriptions';
 import { ForecastChart } from './forecast-chart';
 import { PaymentRibbon } from './payment-ribbon';
@@ -109,6 +111,60 @@ function Savings({ data: { savings, budget } }: { data: DashboardData }) {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+function SafetyFigures({ data: { safety, cards } }: { data: DashboardData }) {
+  const { autonomy, emergencyMonths, emergencyTarget, missingCount } = safety;
+  const { value, note } = autonomyText(autonomy);
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2>Sécurité financière</h2>
+        <Link href="/securite" className="text-sm text-primary underline-offset-4 hover:underline">
+          Voir le détail
+        </Link>
+      </div>
+      <Figures className="sm:grid-cols-2 xl:grid-cols-4">
+        <FigureText
+          label="Autonomie sans salaire"
+          value={value}
+          note={
+            <>
+              {note}
+              {missingCount > 0 && (
+                <span className="mt-0.5 block text-attention">
+                  {plural(missingCount, 'catégorie courante sans montant', 'catégories courantes sans montant')}
+                </span>
+              )}
+            </>
+          }
+        />
+        <FigureText
+          label="Fonds d’urgence"
+          value={emergencyMonths === null ? '—' : formatMonths(emergencyMonths)}
+          note={`De dépenses essentielles, sur ${formatMonths(emergencyTarget)} visés`}
+        />
+        <FigureText
+          label="Dettes de cartes"
+          value={cards ? formatCad(cards.balance) : '—'}
+          note={
+            cards ? (
+              `Minimums : ${formatCad(cards.minimumPayments)} par mois`
+            ) : (
+              <Link href="/cartes?ouvert=nouvelle" className="text-primary underline-offset-4 hover:underline">
+                Ajouter une carte
+              </Link>
+            )
+          }
+        />
+        <FigureText
+          label="Crédit utilisé"
+          value={cards ? formatPercent(cards.utilization) : '—'}
+          note={cards ? <UtilizationBadge level={cards.level} /> : 'Aucune carte suivie'}
+        />
+      </Figures>
     </section>
   );
 }
@@ -222,6 +278,7 @@ export function Dashboard() {
             <ToConfirm items={data.toConfirm} />
             <MonthFigures data={data} />
             <BudgetFigures data={data} />
+            <SafetyFigures data={data} />
             <Savings data={data} />
             <PaymentRibbon today={data.today} payments={data.next30Days} />
             <SubscriptionFigures data={data} />

@@ -103,6 +103,16 @@ export class CardsService {
     if (closed && row.balance.gt(0)) {
       throw new BadRequestException('Cette carte a encore un solde à payer. Fermez-la une fois le solde à zéro.');
     }
+    // Une carte fermée quitte les prévisions : un prélèvement à venir y deviendrait invisible.
+    const [subscriptions, expenses] = await Promise.all([
+      this.prisma.subscription.count({ where: { cardId: id, archivedAt: null, status: { not: 'CANCELLED' } } }),
+      this.prisma.recurringExpense.count({ where: { cardId: id, status: { not: 'ENDED' } } }),
+    ]);
+    if (closed && subscriptions + expenses > 0) {
+      throw new BadRequestException(
+        'Des abonnements ou des dépenses récurrentes sont encore payés avec cette carte. Changez d’abord leur moyen de paiement.',
+      );
+    }
     await this.prisma.creditCard.update({ where: { id }, data: { closedAt: closed ? new Date() : null } });
   }
 

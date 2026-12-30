@@ -26,7 +26,7 @@ function SharedFields({ item }: { item?: Expense | RecurringExpense }) {
 function EndFields({ item }: { item?: Expense | RecurringExpense }) {
   return (
     <>
-      <PaymentFields method={item?.paymentMethod} label={item?.paymentLabel} />
+      <PaymentFields item={item} />
       <Field label="Notes" className="col-span-2">
         <Textarea name="notes" maxLength={2000} defaultValue={item?.notes ?? ''} />
       </Field>

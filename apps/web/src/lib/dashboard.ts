@@ -1,11 +1,13 @@
 import type { BudgetCategory } from './budget';
 import { api } from './api';
+import type { CardTotals } from './cards';
 import type { Money } from './format';
+import type { SafetySummary } from './safety';
 import type { SavingsOverview } from './savings';
 import type { CATEGORIES } from './subscriptions';
 
 export interface DueItem extends Money {
-  kind: 'subscription' | 'expense' | 'income' | 'commitment';
+  kind: 'subscription' | 'expense' | 'income' | 'commitment' | 'card';
   id: string;
   name: string;
   date: string;
@@ -33,6 +35,9 @@ export interface DashboardData {
     alerts: BudgetCategory[];
   };
   savings: SavingsOverview;
+  safety: SafetySummary;
+  /** Null si aucune carte n'est ouverte. */
+  cards: CardTotals | null;
   subscriptions: {
     activeCount: number;
     upcomingCount: number;

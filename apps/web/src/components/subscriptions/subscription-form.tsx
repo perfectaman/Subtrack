@@ -95,7 +95,7 @@ export function SubscriptionForm({
           <Options labels={USAGES} />
         </Select>
       </Field>
-      <PaymentFields method={subscription?.paymentMethod} label={subscription?.paymentLabel} />
+      <PaymentFields item={subscription} />
       <Field label="Site du fournisseur" className="col-span-2">
         <Input name="url" inputMode="url" maxLength={500} placeholder="https://" defaultValue={subscription?.url ?? ''} />
       </Field>

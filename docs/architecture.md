@@ -23,6 +23,8 @@ Le navigateur ne parle qu'à `web`, qui relaie `/api` vers `api`. Une seule orig
 | `apps/api/src/budget` | Limites par catégorie, solde et prévisions |
 | `apps/api/src/commitments` | Engagements à l'étude, simulation et décision |
 | `apps/api/src/savings` | Objectifs, versements et dates estimées. `goal-outlook.ts` ne contient que des fonctions pures |
+| `apps/api/src/cards` | Cartes de crédit, soldes et paiements |
+| `apps/api/src/safety` | Dépenses essentielles, liquidités, fonds d'urgence et autonomie. `autonomy.ts` ne contient que des fonctions pures |
 | `apps/api/src/analysis` | Historique, hausses et factures irrégulières |
 | `apps/api/src/dashboard` | Indicateurs et prévisions |
 | `apps/api/src/common` | Dates, montants, récurrence, confirmation d'échéance et validations partagées |
@@ -43,6 +45,9 @@ Pour livrer un module prévu : créer sa route dans `app/(app)`, puis retirer so
 - **Abonnements dans les dépenses** : leurs paiements sont ajoutés à la lecture, sans être copiés.
 - **Une seule source pour le prévu** : `PlanningService` alimente le dashboard, les dépenses, le budget et la simulation, pour que deux écrans ne donnent jamais deux chiffres différents.
 - **Épargne distincte des dépenses** : un versement est un transfert. Il modifie le solde, jamais les totaux de dépenses ni la capacité d'épargne.
+- **Paiement de carte** : c'est un transfert, comme un versement d'épargne. L'achat est la dépense, le paiement règle la dette. `cardId` sur l'achat évite de le compter deux fois.
+- **Fonds d'urgence** : ce sont les objectifs d'épargne de type `EMERGENCY`, sans modèle distinct.
+- **Autonomie** : recalculée à chaque lecture. Seuls les choix de l'utilisateur sont enregistrés.
 - **Engagement récurrent décidé** : il est converti en abonnement ou en dépense récurrente, puis supprimé, pour n'exister qu'à un endroit.
 - **Modification par `PUT`** : le formulaire envoie toujours l'objet entier, ce qui garde les règles entre champs au même endroit.
 - **Prisma 7** : Prisma 8 change en profondeur les API et les migrations. La migration sera évaluée séparément.

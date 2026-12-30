@@ -10,7 +10,7 @@ import type { DueItem } from '@/lib/dashboard';
 import { formatDate, localToday } from '@/lib/format';
 import { useSave } from '@/lib/use-save';
 
-const PATHS = { subscription: '/subscriptions', expense: '/expenses/recurring', income: '/incomes/sources', commitment: '/commitments' };
+const PATHS = { subscription: '/subscriptions', expense: '/expenses/recurring', income: '/incomes/sources', commitment: '/commitments', card: '/cards' };
 
 const OUTGOING = {
   amount: 'Montant payé',
@@ -20,6 +20,7 @@ const OUTGOING = {
   skip: 'Aucun prélèvement',
 };
 const PURCHASE = { ...OUTGOING, submit: 'Enregistrer la dépense', done: 'Dépense enregistrée', skip: "N'a pas eu lieu" };
+const CARD = { ...OUTGOING, skip: 'Passer cette échéance' };
 const INCOMING = {
   amount: 'Montant reçu',
   date: 'Date de réception',
@@ -28,7 +29,7 @@ const INCOMING = {
   skip: 'Rien reçu',
 };
 
-const LABELS = { subscription: OUTGOING, expense: OUTGOING, commitment: PURCHASE, income: INCOMING };
+const LABELS = { subscription: OUTGOING, expense: OUTGOING, commitment: PURCHASE, income: INCOMING, card: CARD };
 
 /** Transforme une échéance prévue en montant réel, ou la passe s'il ne s'est rien produit. */
 export function SettleDue({ due }: { due: DueItem }) {

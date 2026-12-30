@@ -50,6 +50,7 @@ export interface Subscription {
   endDate: string | null;
   paymentMethod: PaymentMethod | null;
   paymentLabel: string | null;
+  cardId: string | null;
   url: string | null;
   notes: string | null;
   archived: boolean;

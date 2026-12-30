@@ -145,6 +145,10 @@ describe('Cartes de crédit', () => {
     const { id } = await create();
     await post(`/cards/${id}/close`, {}, 400);
     await post(`/cards/${id}/payments`, { amount: '500', paidOn: today });
+    const gym = { currency: 'CAD', intervalUnit: 'MONTH', intervalCount: 1, name: 'Gym', category: 'LEISURE', nature: 'FIXED', amount: '40', nextDate: next, paymentMethod: 'CREDIT_CARD', cardId: id };
+    await post('/expenses/recurring', { ...gym, status: 'ACTIVE' });
+    await post(`/cards/${id}/close`, {}, 400);
+    await prisma.recurringExpense.updateMany({ data: { status: 'ENDED' } });
     await post(`/cards/${id}/close`);
     expect(await get('/cards')).toMatchObject({ cards: [{ closed: true }], totals: { limit: '0.00', utilization: 0 } });
     await post(`/cards/${id}/reopen`);

@@ -2772,7 +2772,7 @@
   "info": {
     "title": "SubTrack API",
     "description": "API REST de SubTrack. L'authentification repose sur le cookie `subtrack_session` ; toute requête qui modifie des données doit porter l'en-tête `x-subtrack-client`.",
-    "version": "0.5.0",
+    "version": "0.9.1",
     "contact": {}
   },
   "tags": [],

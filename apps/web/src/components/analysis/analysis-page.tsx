@@ -10,6 +10,7 @@ import { analysisQuery, type Analysis } from '@/lib/analysis';
 import { forecastQuery, type Forecast } from '@/lib/budget';
 import { REPORTED_CATEGORIES } from '@/lib/expenses';
 import { formatCad, formatMonth, formatShortDate } from '@/lib/format';
+import { autonomyText, safetyQuery, type Safety } from '@/lib/safety';
 import { USAGES } from '@/lib/subscriptions';
 import { cn } from '@/lib/utils';
 
@@ -99,7 +100,9 @@ function Reductions({ analysis: { subscriptions, rising, history } }: { analysis
   );
 }
 
-function Answers({ analysis, forecast }: { analysis: Analysis; forecast: Forecast }) {
+function Answers({ analysis, forecast, safety }: { analysis: Analysis; forecast: Forecast; safety: Safety }) {
+  const [essential] = safety.scenarios;
+  const autonomy = essential && autonomyText(essential);
   const [current, next] = forecast.months;
   const { subscriptions, irregularBills, monthlySetAside } = analysis;
   if (!current || !next) return null;
@@ -129,6 +132,14 @@ function Answers({ analysis, forecast }: { analysis: Analysis; forecast: Forecas
       </Answer>
       <Answer question="Combien vais-je dépenser le mois prochain ?" value={formatCad(next.spending)}>
         <p>Échéances prévues et limites de budget de {formatMonth(next.month)}. Une dépense sans échéance ni limite n’y figure pas.</p>
+      </Answer>
+      <Answer question="Combien de temps puis-je tenir sans salaire ?" value={autonomy?.value}>
+        <p>{autonomy?.note}. Calculé avec vos seules dépenses essentielles.</p>
+        <p>
+          <Link href="/securite" className="font-medium text-primary underline underline-offset-4">
+            Voir le calcul et les autres scénarios
+          </Link>
+        </p>
       </Answer>
       <Answer question="Puis-je me permettre un nouvel abonnement ?">
         <p>Entrez son prix et sa date : la simulation compare votre épargne et votre solde avec et sans lui.</p>
@@ -180,9 +191,10 @@ function Answers({ analysis, forecast }: { analysis: Analysis; forecast: Forecas
 export function AnalysisPage() {
   const analysis = useQuery(analysisQuery);
   const forecast = useQuery(forecastQuery);
-  const error = analysis.error ?? forecast.error;
-  if (!analysis.data || !forecast.data) {
-    return error ? <LoadError error={error} onRetry={() => void Promise.all([analysis.refetch(), forecast.refetch()])} /> : null;
+  const safety = useQuery(safetyQuery);
+  const error = analysis.error ?? forecast.error ?? safety.error;
+  if (!analysis.data || !forecast.data || !safety.data) {
+    return error ? <LoadError error={error} onRetry={() => void Promise.all([analysis.refetch(), forecast.refetch(), safety.refetch()])} /> : null;
   }
 
   return (
@@ -191,7 +203,7 @@ export function AnalysisPage() {
       <p className="mt-1 text-muted-foreground">Calculées à partir de ce que vous avez enregistré, en dollars canadiens.</p>
       <div className="mt-6 space-y-8">
         <ForecastNotices forecast={forecast.data} />
-        <Answers analysis={analysis.data} forecast={forecast.data} />
+        <Answers analysis={analysis.data} forecast={forecast.data} safety={safety.data} />
         <CashflowChart
           title="Revenus et dépenses réels"
           description="Montants enregistrés des six derniers mois, mois en cours compris"

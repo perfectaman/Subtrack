@@ -10,6 +10,8 @@ export function formatMoney({ amount, currency }: Money): string {
 /** Montant en dollars canadiens, la seule devise du budget et des prévisions. */
 export const formatCad = (amount: string | number) => formatMoney({ amount: String(amount), currency: 'CAD' });
 
+export const formatNumber = (value: number) => new Intl.NumberFormat('fr-CA', { maximumFractionDigits: 1 }).format(value);
+
 export const formatTotals = (totals: Money[]) => visibleTotals(totals).map(formatMoney).join(' et ');
 
 /** « Encore prévu », en signalant ce qui est estimé d'après les limites de budget. */

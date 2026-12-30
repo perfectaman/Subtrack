@@ -140,7 +140,7 @@ export function BudgetPage() {
             months={months}
           />
           {balance && (
-            <BalanceChart title="Solde prévu" description="À la fin de chaque mois, d’après votre solde estimé, versements d’épargne déduits" months={months} />
+            <BalanceChart title="Solde prévu" description="À la fin de chaque mois, d’après votre solde estimé, épargne et paiements de cartes déduits" months={months} />
           )}
         </div>
       </div>

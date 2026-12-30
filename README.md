@@ -1,6 +1,6 @@
 # SubTrack
 
-Application web personnelle pour suivre ses abonnements, ses revenus, ses dépenses et son budget. Elle tourne chez soi avec Docker : une instance, un seul compte, aucune dépendance à un service en ligne.
+Application web personnelle pour suivre ses abonnements, ses revenus, ses dépenses, son budget, son épargne et ses cartes de crédit. Elle tourne chez soi avec Docker : une instance, un seul compte, aucune dépendance à un service en ligne.
 
 ![Dashboard avec des données fictives](docs/images/dashboard.png)
 
@@ -132,12 +132,15 @@ Pour un changement important, ouvrez d'abord une issue afin d'en discuter. Les r
 | V0.3 | Revenus et dépenses | Terminé |
 | V0.4 | Budget, prévisions, abonnements à venir, analyses | Terminé |
 | V0.5 | Objectifs d'épargne | Terminé |
+| V0.9.1 | Cartes de crédit, fonds d'urgence, autonomie sans salaire | Terminé |
+| V0.9.2 | Remboursement des dettes, répartition de l'épargne | À faire |
+| V0.9.3 | CELI, simulations, historique et rapport | À faire |
 | V0.6 | Connexion bancaire | À faire |
 | V0.7 | Centre de résiliation | À faire |
 | V0.8 | Notifications | À faire |
 | V1.0 | Audit de sécurité, chiffrement des sauvegardes, suppression du compte | À faire |
 
-Les modules à faire apparaissent dans le menu avec leur version, sans donnée fictive. Le détail des versions est dans le [journal](CHANGELOG.md).
+Les modules à faire apparaissent dans le menu avec leur version, sans donnée fictive. La V0.9 a été avancée, son [cahier des charges](docs/v0.9.md) explique le découpage. Le détail des versions est dans le [journal](CHANGELOG.md).
 
 ## Principes
 
@@ -146,6 +149,7 @@ Les modules à faire apparaissent dans le menu avec leur version, sans donnée f
 - **Un montant brut n'est jamais traité comme un montant net.** SubTrack ne calcule pas l'impôt : il attend la première somme réellement reçue.
 - **Les devises ne sont pas converties.** Aucun taux de change n'est connu de l'application.
 - **Épargner n'est pas dépenser.** Un versement quitte le solde du compte, mais ne compte pas dans les dépenses.
-- **Aucun numéro de carte.** Le champ « Repère » refuse les suites de huit chiffres ou plus.
+- **Le crédit n'est pas une épargne.** Le crédit disponible n'entre jamais dans l'argent disponible ni dans l'autonomie.
+- **Aucun numéro de carte.** Les noms et repères de cartes refusent les suites de huit chiffres ou plus.
 
 Pour signaler une faille, suivez [SECURITY.md](SECURITY.md). Licence [MIT](LICENSE).

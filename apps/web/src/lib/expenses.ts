@@ -29,6 +29,7 @@ interface ExpenseBase extends Money {
   nature: keyof typeof EXPENSE_NATURES;
   paymentMethod: PaymentMethod | null;
   paymentLabel: string | null;
+  cardId: string | null;
   notes: string | null;
 }
 
