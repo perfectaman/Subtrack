@@ -23,6 +23,7 @@ export interface ProjectedMonth {
   month: string;
   income: string;
   spending: string;
+  /** Revenus moins dépenses, avant épargne. */
   net: string;
   endBalance: string | null;
 }
@@ -35,6 +36,8 @@ export interface Projection {
 
 export interface Forecast extends Projection {
   balance: { recorded: string; asOf: string; estimated: string } | null;
+  /** Versements prévus chaque mois vers les objectifs d'épargne. */
+  plannedSavings: string;
   hasIncome: boolean;
   unconfirmedCount: number;
   hasOtherCurrencies: boolean;

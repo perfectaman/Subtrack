@@ -37,6 +37,7 @@ export function EntityForm({ path, item, addLabel, deleteWarning, transform, onD
       toast.success(`${item?.name} supprimé`);
       onDone();
     },
+    item?.id,
   );
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {

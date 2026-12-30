@@ -12,6 +12,7 @@ import { effectsOf } from '@/lib/simulation';
 
 function Effects({ data }: { data: Simulation }) {
   const { overdraft, alreadyOverdrawn, newDeficits } = effectsOf(data);
+  const planned = Number(data.plannedSavings);
   return (
     <ul className="list-disc space-y-1.5 pl-5 marker:text-input">
       {overdraft && (
@@ -33,6 +34,11 @@ function Effects({ data }: { data: Simulation }) {
           {formatCad(-Number(remaining))} au pire mois.
         </li>
       ))}
+      {data.hasIncome && Number(data.after.savingsCapacity) < planned && Number(data.before.savingsCapacity) >= planned && (
+        <li>
+          Votre capacité d’épargne ne couvrirait plus les {formatCad(planned)} que vous prévoyez de verser chaque mois à vos objectifs.
+        </li>
+      )}
       {Number(data.coveredByLimits) > 0 && (
         <li>
           {formatCad(data.coveredByLimits)} étaient déjà prévus par vos limites de budget : le reste s’ajoute à vos dépenses.

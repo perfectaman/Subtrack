@@ -26,6 +26,7 @@ export interface Simulation {
   cost: string;
   coveredByLimits: string;
   limitsExceeded: BudgetCategory[];
+  plannedSavings: string;
   hasIncome: boolean;
   excludedCount: number;
 }

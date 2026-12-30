@@ -104,7 +104,8 @@ export function BalanceForm({ balance, onDone }: { balance: Forecast['balance'];
         </Field>
       </div>
       <p className="text-[13px] text-muted-foreground">
-        SubTrack ajoute ensuite les revenus et retire les dépenses que vous enregistrez. Un achat par carte de crédit est retiré à sa
+        Relevez votre compte courant, sans votre épargne. SubTrack ajoute ensuite les revenus, puis retire les dépenses et les versements
+        d’épargne que vous enregistrez. Un achat par carte de crédit est retiré à sa
         date, avant que votre banque ne le prélève.
       </p>
       <FormError error={save.error ?? remove.error} />

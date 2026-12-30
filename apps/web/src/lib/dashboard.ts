@@ -1,6 +1,7 @@
 import type { BudgetCategory } from './budget';
 import { api } from './api';
 import type { Money } from './format';
+import type { SavingsOverview } from './savings';
 import type { CATEGORIES } from './subscriptions';
 
 export interface DueItem extends Money {
@@ -28,8 +29,10 @@ export interface DashboardData {
     estimatedBalance: string | null;
     monthEndBalance: string | null;
     savingsCapacity: string | null;
+    plannedSavings: string;
     alerts: BudgetCategory[];
   };
+  savings: SavingsOverview;
   subscriptions: {
     activeCount: number;
     upcomingCount: number;

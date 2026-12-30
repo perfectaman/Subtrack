@@ -1,29 +1,35 @@
 'use client';
 
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { ProjectedMonth } from '@/lib/budget';
 import { AmountsTable, AXIS, ChartCard, dollars, Legend, MonthTooltip, shortMonth } from './chart-parts';
 
 const line = { type: 'linear', strokeWidth: 2, dot: false, activeDot: { r: 4, stroke: 'var(--card)', strokeWidth: 2 }, isAnimationActive: false } as const;
 
-/** Solde prévu à la fin de chaque mois, éventuellement comparé à une simulation. */
+interface MonthEnd {
+  month: string;
+  endBalance: string | null;
+}
+
+/** Somme prévue à la fin de chaque mois, éventuellement comparé à une simulation. */
 export function BalanceChart({
   title,
   description,
+  label = 'Solde prévu',
   months,
   simulated,
 }: {
   title: string;
   description: string;
-  months: ProjectedMonth[];
-  simulated?: ProjectedMonth[];
+  label?: string;
+  months: MonthEnd[];
+  simulated?: MonthEnd[];
 }) {
   const data = months.map(({ month, endBalance }, index) => ({
     month,
     balance: Number(endBalance),
     simulated: Number(simulated?.[index]?.endBalance ?? 0),
   }));
-  const current = { label: simulated ? 'Sans ces engagements' : 'Solde prévu', color: 'var(--chart-in)' };
+  const current = { label: simulated ? 'Sans ces engagements' : label, color: 'var(--chart-in)' };
   const scenario = { label: 'Avec ces engagements', color: 'var(--chart-out)' };
   const hasNegative = data.some(({ balance, simulated: other }) => balance < 0 || other < 0);
 

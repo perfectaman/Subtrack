@@ -120,6 +120,12 @@ function Answers({ analysis, forecast }: { analysis: Analysis; forecast: Forecas
               ? 'Moyenne des 12 prochains mois, une fois payées les échéances et les limites de budget.'
               : 'Vos dépenses prévues atteignent ou dépassent vos revenus sur les 12 prochains mois.'}
         </p>
+        <p>
+          {Number(forecast.plannedSavings) > 0 && `Vos objectifs prévoient ${formatCad(forecast.plannedSavings)} de versements par mois. `}
+          <Link href="/epargne" className="font-medium text-primary underline underline-offset-4">
+            Voir vos objectifs
+          </Link>
+        </p>
       </Answer>
       <Answer question="Combien vais-je dépenser le mois prochain ?" value={formatCad(next.spending)}>
         <p>Échéances prévues et limites de budget de {formatMonth(next.month)}. Une dépense sans échéance ni limite n’y figure pas.</p>

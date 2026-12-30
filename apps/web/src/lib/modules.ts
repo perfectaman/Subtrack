@@ -47,16 +47,7 @@ export const MODULES: AppModule[] = [
   { slug: 'depenses', label: 'Dépenses', icon: Receipt },
   { slug: 'budget', label: 'Budget', icon: Scale },
   { slug: 'a-venir', label: 'Abonnements à venir', icon: CalendarPlus },
-  {
-    slug: 'epargne',
-    label: 'Épargne',
-    icon: PiggyBank,
-    planned: {
-      version: 'V0.5',
-      summary: "Vos objectifs d'épargne et le rythme nécessaire pour les atteindre.",
-      features: ['Objectifs avec montant cible et date limite', 'Contribution par semaine ou par mois', 'Projections'],
-    },
-  },
+  { slug: 'epargne', label: 'Épargne', icon: PiggyBank },
   { slug: 'analyses', label: 'Analyses', icon: ChartNoAxesCombined },
   { slug: 'parametres', label: 'Paramètres', icon: Settings },
 ];

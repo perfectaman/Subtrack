@@ -6,6 +6,7 @@ import { CategoryBreakdown } from '@/components/category-breakdown';
 import { LimitBadge } from '@/components/budget/limit-row';
 import { Figure, Figures, FigureText } from '@/components/figure';
 import { LoadError } from '@/components/load-error';
+import { GoalRow, SavingsFigures } from '@/components/savings/goal-row';
 import { SettleDue } from '@/components/settle-due';
 import { Button } from '@/components/ui/button';
 import { dashboardQuery, type DashboardData } from '@/lib/dashboard';
@@ -14,8 +15,8 @@ import { expectedNote, formatCad, formatDate, formatMoney, formatMonth, formatTo
 import { CATEGORIES } from '@/lib/subscriptions';
 import { ForecastChart } from './forecast-chart';
 import { PaymentRibbon } from './payment-ribbon';
-import { PlannedSections } from './planned-sections';
 
+const SHOWN_GOALS = 3;
 const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
 
 function MonthFigures({ data: { month, today } }: { data: DashboardData }) {
@@ -36,7 +37,7 @@ function MonthFigures({ data: { month, today } }: { data: DashboardData }) {
 }
 
 function BudgetFigures({ data: { budget } }: { data: DashboardData }) {
-  const { estimatedBalance, monthEndBalance, savingsCapacity, alerts } = budget;
+  const { estimatedBalance, monthEndBalance, savingsCapacity, plannedSavings, alerts } = budget;
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -62,7 +63,7 @@ function BudgetFigures({ data: { budget } }: { data: DashboardData }) {
         <FigureText
           label="Solde prévu à la fin du mois"
           value={monthEndBalance ? formatCad(monthEndBalance) : '—'}
-          note="Échéances et limites comprises"
+          note={Number(plannedSavings) ? 'Échéances, limites et épargne prévue comprises' : 'Échéances et limites comprises'}
         />
         <FigureText
           label="Capacité d’épargne par mois"
@@ -82,6 +83,29 @@ function BudgetFigures({ data: { budget } }: { data: DashboardData }) {
                 {formatCad(-Number(remaining))} au-dessus de {formatCad(limit ?? 0)}
               </span>
             </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Savings({ data: { savings, budget } }: { data: DashboardData }) {
+  const goals = savings.goals.filter(({ closed }) => !closed);
+  if (savings.goals.length === 0) return null;
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2>Épargne</h2>
+        <Link href="/epargne" className="text-sm text-primary underline-offset-4 hover:underline">
+          Voir les objectifs
+        </Link>
+      </div>
+      <SavingsFigures savings={savings} capacity={budget.savingsCapacity} planned={budget.plannedSavings} />
+      {goals.length > 0 && (
+        <ul className="mt-3 divide-y overflow-hidden rounded-lg border bg-card">
+          {goals.slice(0, SHOWN_GOALS).map((goal) => (
+            <GoalRow key={goal.id} goal={goal} href={`/epargne?ouvert=${goal.id}`} />
           ))}
         </ul>
       )}
@@ -198,6 +222,7 @@ export function Dashboard() {
             <ToConfirm items={data.toConfirm} />
             <MonthFigures data={data} />
             <BudgetFigures data={data} />
+            <Savings data={data} />
             <PaymentRibbon today={data.today} payments={data.next30Days} />
             <SubscriptionFigures data={data} />
             <div className="grid items-start gap-5 xl:grid-cols-[3fr_2fr]">
@@ -216,7 +241,6 @@ export function Dashboard() {
           </>
         )}
       </div>
-      <PlannedSections />
     </>
   );
 }
