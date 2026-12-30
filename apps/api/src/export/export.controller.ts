@@ -17,7 +17,7 @@ export class ExportController {
   async export(@CurrentUser() { id, displayName, email, createdAt }: User) {
     const where = { userId: id };
     const omit = { userId: true } as const;
-    const [subscriptions, incomeSources, incomeReceipts, recurringExpenses, expenses, budgetLimits, accountBalance, commitments] = await Promise.all([
+    const [subscriptions, incomeSources, incomeReceipts, recurringExpenses, expenses, budgetLimits, accountBalance, commitments, savingsGoals] = await Promise.all([
       this.prisma.subscription.findMany({
         where,
         omit,
@@ -31,10 +31,16 @@ export class ExportController {
       this.prisma.budgetLimit.findMany({ where, omit, orderBy: { category: 'asc' } }),
       this.prisma.accountBalance.findUnique({ where, omit }),
       this.prisma.commitment.findMany({ where, omit, orderBy: { plannedOn: 'asc' } }),
+      this.prisma.savingsGoal.findMany({
+        where,
+        omit,
+        include: { movements: { omit: { goalId: true }, orderBy: { movedOn: 'asc' } } },
+        orderBy: { createdAt: 'asc' },
+      }),
     ]);
     return {
       format: 'subtrack-export',
-      version: 3,
+      version: 4,
       exportedAt: new Date(),
       user: { displayName, email, createdAt },
       subscriptions,
@@ -45,6 +51,7 @@ export class ExportController {
       budgetLimits,
       accountBalance,
       commitments,
+      savingsGoals,
     };
   }
 }

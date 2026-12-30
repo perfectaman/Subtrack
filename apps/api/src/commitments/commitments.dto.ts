@@ -73,6 +73,7 @@ export class SimulationDto {
   @ApiProperty({ description: 'Part du coût déjà prévue par vos limites de budget' }) coveredByLimits: string;
   @ApiProperty({ type: [BudgetCategoryDto], description: 'Limites dépassées par la simulation, au pire mois de la période' })
   limitsExceeded: BudgetCategoryDto[];
+  @ApiProperty({ description: 'Versements prévus chaque mois vers les objectifs d’épargne' }) plannedSavings: string;
   @ApiProperty({ description: 'Faux si aucun revenu net récurrent n’est connu' }) hasIncome: boolean;
   @ApiProperty({ description: 'Engagements simulés exclus car ils ne sont pas en CAD' }) excludedCount: number;
 }

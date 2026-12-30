@@ -3,6 +3,7 @@ import { BudgetCategoryDto } from '../budget/budget.dto.js';
 import { MoneyDto } from '../common/money.js';
 import { SubscriptionCategory } from '../generated/prisma/enums.js';
 import { PLANNED_KINDS, type PlannedKind } from '../planning/plan.js';
+import { SavingsOverviewDto } from '../savings/savings.dto.js';
 
 export class DueItemDto extends MoneyDto {
   @ApiProperty({ enum: PLANNED_KINDS }) kind: PlannedKind;
@@ -48,6 +49,7 @@ export class BudgetSummaryDto {
   @ApiProperty({ type: String, nullable: true }) monthEndBalance: string | null;
   @ApiProperty({ type: String, nullable: true, description: 'Null si aucun revenu net récurrent n’est connu' })
   savingsCapacity: string | null;
+  @ApiProperty({ description: 'Versements prévus chaque mois vers les objectifs non atteints' }) plannedSavings: string;
   @ApiProperty({ type: [BudgetCategoryDto], description: 'Limites dépassées ou sur le point de l’être' }) alerts: BudgetCategoryDto[];
 }
 
@@ -56,6 +58,7 @@ export class DashboardDto {
   @ApiProperty({ description: 'Vrai tant que rien n’a été enregistré' }) isEmpty: boolean;
   @ApiProperty({ type: MonthSummaryDto }) month: MonthSummaryDto;
   @ApiProperty({ type: BudgetSummaryDto }) budget: BudgetSummaryDto;
+  @ApiProperty({ type: SavingsOverviewDto }) savings: SavingsOverviewDto;
   @ApiProperty({ type: SubscriptionSummaryDto }) subscriptions: SubscriptionSummaryDto;
   @ApiProperty({ type: [DueItemDto], description: 'Échéances arrivées, à confirmer' }) toConfirm: DueItemDto[];
   @ApiProperty({ type: [DueItemDto], description: 'Prévision : 30 prochains jours' }) next30Days: DueItemDto[];

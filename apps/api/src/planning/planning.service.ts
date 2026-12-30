@@ -8,6 +8,7 @@ import { Prisma, type Commitment } from '../generated/prisma/client.js';
 import type { ReportedExpenseCategory } from '../generated/prisma/enums.js';
 import { IncomesService } from '../incomes/incomes.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { plannedSaving } from '../savings/goal-outlook.js';
 import { scheduleOf } from '../subscriptions/subscriptions.mapper.js';
 import type { Actuals, Plan, PlannedItem } from './plan.js';
 
@@ -34,12 +35,16 @@ export class PlanningService {
 
   async loadPlan(userId: string): Promise<Plan> {
     const orderBy = { name: 'asc' } as const;
-    const [subscriptions, recurring, sources, commitments, limits] = await Promise.all([
+    const [subscriptions, recurring, sources, commitments, limits, goals] = await Promise.all([
       this.prisma.subscription.findMany({ where: { userId, archivedAt: null }, orderBy }),
       this.prisma.recurringExpense.findMany({ where: { userId, ...SCHEDULED }, orderBy }),
       this.incomes.listEstimated(userId),
       this.prisma.commitment.findMany({ where: { userId, decided: true }, orderBy }),
       this.prisma.budgetLimit.findMany({ where: { userId } }),
+      this.prisma.savingsGoal.findMany({
+        where: { userId, closedAt: null, monthlyContribution: { not: null } },
+        include: { movements: true },
+      }),
     ]);
 
     const items: PlannedItem[] = [];
@@ -60,7 +65,9 @@ export class PlanningService {
       plan({ kind: 'income', id, name, currency, amount: estimate.amount, isGross, category: null }, dueScheduleOf(source));
     }
     items.push(...commitments.map(toPlannedItem));
-    return { items, limits: new Map(limits.map(({ category, amount }) => [category, amount])) };
+    const today = this.today();
+    const savings = goals.flatMap((goal) => plannedSaving(goal, today) ?? []);
+    return { items, savings, limits: new Map(limits.map(({ category, amount }) => [category, amount])) };
   }
 
   /** Montants réels du mois en cours, en dollars canadiens. */
@@ -99,18 +106,19 @@ export class PlanningService {
   async loadBalance(userId: string): Promise<EstimatedBalance | null> {
     const balance = await this.prisma.accountBalance.findUnique({ where: { userId } });
     if (!balance) return null;
-    const since = <Field extends string>(field: Field) => ({
-      currency: PRIMARY_CURRENCY,
+    const datedSince = <Field extends string>(field: Field) => ({
       OR: [
         { [field]: { gt: balance.asOf } },
         { [field]: balance.asOf, createdAt: { gt: balance.recordedAt } },
       ],
     });
+    const since = <Field extends string>(field: Field) => ({ currency: PRIMARY_CURRENCY, ...datedSince(field) });
     const _sum = { amount: true } as const;
-    const [received, spent, paid] = await Promise.all([
+    const [received, spent, paid, saved] = await Promise.all([
       this.prisma.incomeReceipt.aggregate({ where: { userId, ...since('receivedOn') }, _sum }),
       this.prisma.expense.aggregate({ where: { userId, ...since('spentOn') }, _sum }),
       this.prisma.subscriptionPayment.aggregate({ where: { subscription: { userId }, ...since('paidOn') }, _sum }),
+      this.prisma.savingsMovement.aggregate({ where: { goal: { userId }, ...datedSince('movedOn') }, _sum }),
     ]);
     return {
       recorded: balance.amount,
@@ -118,7 +126,8 @@ export class PlanningService {
       estimated: balance.amount
         .add(received._sum.amount ?? 0)
         .sub(spent._sum.amount ?? 0)
-        .sub(paid._sum.amount ?? 0),
+        .sub(paid._sum.amount ?? 0)
+        .sub(saved._sum.amount ?? 0),
     };
   }
 

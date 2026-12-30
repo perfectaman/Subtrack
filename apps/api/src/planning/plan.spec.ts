@@ -20,7 +20,7 @@ const item = (overrides: Partial<PlannedItem>): PlannedItem => ({
 const pay = (amount: number, next: string) =>
   item({ kind: 'income', category: null, amount: D(amount), schedule: monthly(next) });
 const nothing: Actuals = { received: D(0), spent: D(0), spentByCategory: new Map() };
-const plan = (items: PlannedItem[], limits: Plan['limits'] = new Map()): Plan => ({ items, limits });
+const plan = (items: PlannedItem[], limits: Plan['limits'] = new Map()): Plan => ({ items, limits, savings: [] });
 const january = monthOf('2027-01-01');
 
 describe('monthOutlook', () => {
@@ -61,7 +61,7 @@ describe('project', () => {
     const actuals = { received: D(500), spent: D(200), spentByCategory: new Map([['LEISURE', D(200)]] as const) };
     const result = projectionToJson(project(plan([item({}), pay(300, '2027-01-15')]), '2027-01-10', actuals, D(1000)));
     expect(result.months).toHaveLength(13);
-    expect(result.months[0]).toEqual({ month: '2027-01', income: '800.00', spending: '300.00', net: '500.00', endBalance: '1200.00' });
+    expect(result.months[0]).toEqual({ month: '2027-01', income: '800.00', spending: '300.00', net: '500.00', savings: '0.00', endBalance: '1200.00' });
     expect(result.months[1]).toMatchObject({ month: '2027-02', net: '200.00', endBalance: '1400.00' });
     expect(result.months[12]?.endBalance).toBe('3600.00');
     expect(result.savingsCapacity).toBe('200.00');
@@ -79,6 +79,15 @@ describe('project', () => {
   it('passe les sorties avant les rentrées du même jour', () => {
     const items = [item({ amount: D(900), schedule: monthly('2027-02-01') }), pay(900, '2027-02-01')];
     expect(project(plan(items), '2027-01-10', nothing, D(100)).lowest?.amount.toNumber()).toBe(-800);
+  });
+
+  it("retire l'épargne prévue du solde, pas de la capacité d'épargne", () => {
+    const saving = { remaining: D(250), monthly: D(100), savedThisMonth: D(40) };
+    const result = project({ ...plan([pay(300, '2027-02-15')]), savings: [saving] }, '2027-01-10', nothing, D(50));
+    expect(result.months.slice(0, 5).map(({ savings }) => savings.toNumber())).toEqual([60, 100, 90, 0, 0]);
+    expect(result.months.slice(0, 3).map(({ endBalance }) => endBalance?.toNumber())).toEqual([-10, 190, 400]);
+    expect(result.savingsCapacity.toNumber()).toBe(300);
+    expect(result.lowest).toMatchObject({ date: '2027-01-31' });
   });
 
   it("n'invente pas de solde", () => {

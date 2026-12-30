@@ -219,7 +219,7 @@ describe('Budget, prévisions et engagements', () => {
     await put('/budget/balance', { amount: '10', asOf: today });
     await post('/commitments', commitment(), 201);
     expect(await get('/export')).toMatchObject({
-      version: 3,
+      version: 4,
       budgetLimits: [{ category: 'FUEL' }],
       accountBalance: { amount: '10' },
       commitments: [{ name: 'Vélo' }],

@@ -46,7 +46,8 @@ export class ProjectedMonthDto {
   @ApiProperty({ example: '2027-01' }) month: string;
   @ApiProperty() income: string;
   @ApiProperty() spending: string;
-  @ApiProperty() net: string;
+  @ApiProperty({ description: 'Revenus moins dépenses, avant épargne' }) net: string;
+  @ApiProperty({ description: 'Versements encore prévus vers les objectifs d’épargne' }) savings: string;
   @ApiProperty({ type: String, nullable: true }) endBalance: string | null;
 }
 
@@ -63,6 +64,7 @@ export class ProjectionDto {
 
 export class ForecastDto extends ProjectionDto {
   @ApiProperty({ type: BalanceDto, nullable: true }) balance: BalanceDto | null;
+  @ApiProperty({ description: 'Versements prévus chaque mois vers les objectifs non atteints' }) plannedSavings: string;
   @ApiProperty({ description: 'Faux si aucun revenu net récurrent n’est connu' }) hasIncome: boolean;
   @ApiProperty({ description: 'Échéances arrivées et non confirmées' }) unconfirmedCount: number;
   @ApiProperty({ description: "Vrai si des montants prévus dans d'autres devises sont exclus" }) hasOtherCurrencies: boolean;

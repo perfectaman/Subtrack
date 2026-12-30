@@ -10,6 +10,7 @@ import { IncomesService } from '../incomes/incomes.service.js';
 import { FORECAST_MONTHS, monthOutlook, type Plan, type PlannedItem } from '../planning/plan.js';
 import { PlanningService } from '../planning/planning.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SavingsService } from '../savings/savings.service.js';
 import { intervalOf } from '../subscriptions/subscriptions.mapper.js';
 import type { DashboardDto, DueItemDto, SubscriptionSummaryDto } from './dashboard.dto.js';
 
@@ -21,18 +22,20 @@ export class DashboardService {
     private readonly expenses: ExpensesService,
     private readonly planning: PlanningService,
     private readonly budget: BudgetService,
+    private readonly savings: SavingsService,
   ) {}
 
   async get(userId: string): Promise<DashboardDto> {
     const today = this.planning.today();
     const month = monthOf(today);
-    const [subscriptions, plan, income, spending, budget, forecast] = await Promise.all([
+    const [subscriptions, plan, income, spending, budget, forecast, savings] = await Promise.all([
       this.prisma.subscription.findMany({ where: { userId, archivedAt: null }, orderBy: { name: 'asc' } }),
       this.planning.loadPlan(userId),
       this.incomes.overview(userId, month),
       this.expenses.overview(userId, month),
       this.budget.overview(userId, month),
       this.budget.forecast(userId),
+      this.savings.overview(userId),
     ]);
 
     return {
@@ -44,6 +47,7 @@ export class DashboardService {
           income.receipts.length +
           spending.expenses.length +
           plan.items.length +
+          savings.goals.length +
           plan.limits.size ===
           0 && !forecast.balance,
       month: {
@@ -59,8 +63,10 @@ export class DashboardService {
         estimatedBalance: forecast.balance?.estimated ?? null,
         monthEndBalance: forecast.months[0]?.endBalance ?? null,
         savingsCapacity: forecast.hasIncome ? forecast.savingsCapacity : null,
+        plannedSavings: forecast.plannedSavings,
         alerts: budget.categories.filter(({ status }) => status !== 'OK'),
       },
+      savings,
       subscriptions: summarize(subscriptions),
       ...upcoming(plan.items, today),
       forecast: spendingForecast(plan, today),

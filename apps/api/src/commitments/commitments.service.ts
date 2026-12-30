@@ -11,6 +11,7 @@ import {
   FORECAST_MONTHS,
   fromToday,
   monthOutlook,
+  plannedSavings,
   project,
   projectionToJson,
   type Actuals,
@@ -138,13 +139,14 @@ export class CommitmentsService {
     const estimated = balance?.estimated ?? null;
     const before = project(plan, today, actuals, estimated);
     const after = project(scenario, today, actuals, estimated);
-    const cost = totalSpending(project({ items: included, limits: new Map() }, today, NOTHING, null));
+    const cost = totalSpending(project({ items: included, limits: new Map(), savings: [] }, today, NOTHING, null));
     return {
       before: projectionToJson(before),
       after: projectionToJson(after),
       cost: formatAmount(cost),
       coveredByLimits: formatAmount(cost.sub(totalSpending(after).sub(totalSpending(before)))),
       limitsExceeded: exceededLimits(plan, scenario, today, actuals),
+      plannedSavings: formatAmount(plannedSavings(plan)),
       hasIncome: hasIncome(plan),
       excludedCount: simulated.length - included.length,
     };

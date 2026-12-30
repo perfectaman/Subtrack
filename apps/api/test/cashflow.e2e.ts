@@ -206,6 +206,6 @@ describe('Revenus et dépenses', () => {
     await post('/incomes/sources', salary());
     await post('/expenses', groceries());
     const body = await get('/export');
-    expect(body).toMatchObject({ version: 3, incomeSources: [{ name: 'Salaire' }], expenses: [{ name: 'Épicerie' }] });
+    expect(body).toMatchObject({ version: 4, incomeSources: [{ name: 'Salaire' }], expenses: [{ name: 'Épicerie' }] });
   });
 });

@@ -26,6 +26,7 @@ model User {
   budgetLimits      BudgetLimit[]
   accountBalance    AccountBalance?
   commitments       Commitment[]
+  savingsGoals      SavingsGoal[]
 }
 
 /// Seule l'empreinte SHA-256 du jeton est conservée, jamais le jeton.
@@ -331,4 +332,48 @@ model Commitment {
   user          User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+enum SavingsGoalKind {
+  EMERGENCY
+  PERSONAL
+  HOME
+  CAR
+  TRAVEL
+  FAMILY
+  OTHER
+}
+
+/// Objectif d'épargne, en dollars canadiens.
+model SavingsGoal {
+  id                  String            @id @default(uuid(7)) @db.Uuid
+  userId              String            @db.Uuid
+  name                String            @db.VarChar(120)
+  kind                SavingsGoalKind
+  target              Decimal           @db.Decimal(10, 2)
+  /// Déjà épargné avant le premier versement enregistré. Sans effet sur le solde du compte.
+  initialAmount       Decimal           @default(0) @db.Decimal(10, 2)
+  deadline            DateTime?         @db.Date
+  /// Versement prévu chaque mois. Compté dans les prévisions jusqu'à ce que l'objectif soit atteint.
+  monthlyContribution Decimal?          @db.Decimal(10, 2)
+  notes               String?           @db.VarChar(2000)
+  closedAt            DateTime?         @db.Timestamptz(3)
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @db.Timestamptz(3)
+  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movements           SavingsMovement[]
+
+  @@index([userId])
+}
+
+/// Somme réellement passée du compte à l'épargne. Négative pour un retrait.
+model SavingsMovement {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  goalId    String      @db.Uuid
+  amount    Decimal     @db.Decimal(10, 2)
+  movedOn   DateTime    @db.Date
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  goal      SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, movedOn])
 }

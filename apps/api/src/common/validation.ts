@@ -42,6 +42,9 @@ export const IsAmount = (label: string) =>
     }),
   );
 
+export const IsOptionalAmount = (label: string) =>
+  applyDecorators(mapString(emptyToNull), IsOptional(), IsAmount(label), ApiPropertyOptional({ type: String, nullable: true }));
+
 /** Comme `IsAmount`, mais accepte un solde négatif. */
 export const IsSignedAmount = (label: string) =>
   applyDecorators(
