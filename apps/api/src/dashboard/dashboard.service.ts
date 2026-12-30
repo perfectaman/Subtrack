@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { BudgetService } from '../budget/budget.service.js';
+import { CardsService } from '../cards/cards.service.js';
 import { addDays, addMonths, monthOf, startOfMonth, type IsoDate } from '../common/dates.js';
 import { CurrencyTotals, formatAmount, PRIMARY_CURRENCY, type MoneyDto } from '../common/money.js';
 import { annualAmount, datesUntil, monthlyAmount } from '../common/recurrence.js';
@@ -10,6 +11,7 @@ import { IncomesService } from '../incomes/incomes.service.js';
 import { cardPayments, FORECAST_MONTHS, monthOutlook, type Plan } from '../planning/plan.js';
 import { PlanningService } from '../planning/planning.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SafetyService } from '../safety/safety.service.js';
 import { SavingsService } from '../savings/savings.service.js';
 import { intervalOf } from '../subscriptions/subscriptions.mapper.js';
 import type { DashboardDto, DueItemDto, SubscriptionSummaryDto } from './dashboard.dto.js';
@@ -23,12 +25,14 @@ export class DashboardService {
     private readonly planning: PlanningService,
     private readonly budget: BudgetService,
     private readonly savings: SavingsService,
+    private readonly safety: SafetyService,
+    private readonly cards: CardsService,
   ) {}
 
   async get(userId: string): Promise<DashboardDto> {
     const today = this.planning.today();
     const month = monthOf(today);
-    const [subscriptions, plan, income, spending, budget, forecast, savings] = await Promise.all([
+    const [subscriptions, plan, income, spending, budget, forecast, savings, safety, cards] = await Promise.all([
       this.prisma.subscription.findMany({ where: { userId, archivedAt: null }, orderBy: { name: 'asc' } }),
       this.planning.loadPlan(userId),
       this.incomes.overview(userId, month),
@@ -36,6 +40,8 @@ export class DashboardService {
       this.budget.overview(userId, month),
       this.budget.forecast(userId),
       this.savings.overview(userId),
+      this.safety.summary(userId),
+      this.cards.overview(userId),
     ]);
 
     return {
@@ -49,7 +55,7 @@ export class DashboardService {
           plan.items.length +
           savings.goals.length +
           plan.limits.size +
-          plan.cards.length ===
+          cards.cards.length ===
           0 && !forecast.balance,
       month: {
         received: income.received,
@@ -68,6 +74,8 @@ export class DashboardService {
         alerts: budget.categories.filter(({ status }) => status !== 'OK'),
       },
       savings,
+      safety,
+      cards: plan.cards.length > 0 ? cards.totals : null,
       subscriptions: summarize(subscriptions),
       ...upcoming(plan, today),
       forecast: spendingForecast(plan, today),

@@ -4,13 +4,13 @@ import { PRIMARY_CURRENCY } from '../common/money.js';
 import type { DueSchedule, OneOff } from '../common/recurrence.js';
 import { dueScheduleOf } from '../common/recurring.js';
 import { APP_CONFIG, type AppConfig } from '../config/env.js';
-import { Prisma, type Commitment, type CreditCard } from '../generated/prisma/client.js';
+import { Prisma, type Commitment } from '../generated/prisma/client.js';
 import type { ReportedExpenseCategory } from '../generated/prisma/enums.js';
 import { IncomesService } from '../incomes/incomes.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { plannedSaving } from '../savings/goal-outlook.js';
 import { scheduleOf } from '../subscriptions/subscriptions.mapper.js';
-import { dueCardSchedule, plannedPayment } from '../cards/card-status.js';
+import { dueCardSchedule, plannedPayment, type CardWithBalance } from '../cards/card-status.js';
 import type { Actuals, Plan, PlannedItem } from './plan.js';
 
 const SCHEDULED = { status: 'ACTIVE', nextDate: { not: null } } as const;
@@ -80,7 +80,7 @@ export class PlanningService {
   }
 
   /** Cartes suivies et leur solde estimé : solde relevé, achats portés à la carte et paiements enregistrés depuis. */
-  async loadCards(userId: string, where: Prisma.CreditCardWhereInput = {}): Promise<{ card: CreditCard; balance: Prisma.Decimal }[]> {
+  async loadCards(userId: string, where: Prisma.CreditCardWhereInput = {}): Promise<CardWithBalance[]> {
     const cards = await this.prisma.creditCard.findMany({ where: { ...where, userId }, orderBy: [{ bank: 'asc' }, { name: 'asc' }] });
     return Promise.all(
       cards.map(async (card) => {

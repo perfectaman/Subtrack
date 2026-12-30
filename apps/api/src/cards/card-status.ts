@@ -7,6 +7,16 @@ type Decimal = Prisma.Decimal;
 export const UTILIZATION_LEVELS = ['LOW', 'MODERATE', 'HIGH', 'NEAR_LIMIT'] as const;
 export type UtilizationLevel = (typeof UTILIZATION_LEVELS)[number];
 
+export interface CardWithBalance {
+  card: CreditCard;
+  /** Solde estimé du jour. */
+  balance: Decimal;
+}
+
+/** Paiement minimum, jamais plus que le solde. */
+export const minimumDue = ({ card, balance }: CardWithBalance): Decimal =>
+  Prisma.Decimal.max(0, Prisma.Decimal.min(card.minimumPayment, balance));
+
 export const dueCardSchedule = ({ dueAnchor, nextDueDate }: CreditCard): DueSchedule => ({
   interval: { unit: 'MONTH', count: 1 },
   anchor: toIsoDate(dueAnchor),

@@ -2218,6 +2218,363 @@
         ]
       }
     },
+    "/api/safety": {
+      "get": {
+        "operationId": "SafetyController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Autonomie sans salaire, dépenses essentielles, liquidités et fonds d’urgence, en CAD",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/simulation": {
+      "get": {
+        "operationId": "SafetyController_simulate",
+        "parameters": [
+          {
+            "name": "cash",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "-120.00",
+              "type": "string"
+            }
+          },
+          {
+            "name": "monthly",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "-120.00",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reduction",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 90,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutonomyDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Autonomie avec d’autres montants. Rien n’est enregistré.",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/settings": {
+      "put": {
+        "operationId": "SafetyController_saveSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSafetySettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Enregistre la réduction des dépenses variables et les catégories non payées",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/essentials": {
+      "put": {
+        "operationId": "SafetyController_saveEssential",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveEssentialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Classe une dépense comme essentielle ou facultative",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/incomes/{id}": {
+      "put": {
+        "operationId": "SafetyController_saveContinues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveContinuesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Indique si un revenu continue sans emploi",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/goals/{id}": {
+      "put": {
+        "operationId": "SafetyController_saveLiquid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLiquidDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Indique si l’épargne d’un objectif est disponible rapidement",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/emergency-fund": {
+      "put": {
+        "operationId": "SafetyController_saveEmergencyFund",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveEmergencyFundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Fixe la cible du fonds d’urgence en mois de dépenses essentielles",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/assets": {
+      "post": {
+        "operationId": "SafetyController_createAsset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiquidAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute un autre compte ou de l’argent liquide",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
+    "/api/safety/assets/{id}": {
+      "put": {
+        "operationId": "SafetyController_replaceAsset",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAssetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remplace un autre compte",
+        "tags": [
+          "Sécurité financière"
+        ]
+      },
+      "delete": {
+        "operationId": "SafetyController_removeAsset",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime un autre compte",
+        "tags": [
+          "Sécurité financière"
+        ]
+      }
+    },
     "/api/analysis": {
       "get": {
         "operationId": "AnalysisController_get",
@@ -5195,6 +5552,573 @@
           "paidOn"
         ]
       },
+      "AutonomyDto": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "ESSENTIAL",
+              "CURRENT",
+              "REDUCED"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "LIMITED",
+              "COVERED",
+              "UNKNOWN"
+            ],
+            "description": "COVERED : les revenus maintenus suffisent. UNKNOWN : aucune somme ou aucune dépense enregistrée."
+          },
+          "expenses": {
+            "type": "string",
+            "description": "Dépenses mensuelles du scénario"
+          },
+          "need": {
+            "type": "string",
+            "description": "À sortir chaque mois, revenus maintenus déduits"
+          },
+          "obligations": {
+            "type": "string",
+            "description": "À payer une seule fois, retiré des sommes disponibles"
+          },
+          "days": {
+            "type": "integer",
+            "nullable": true
+          },
+          "months": {
+            "type": "number",
+            "nullable": true
+          },
+          "depletedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "required": [
+          "scenario",
+          "status",
+          "expenses",
+          "need",
+          "obligations",
+          "days",
+          "months",
+          "depletedOn"
+        ]
+      },
+      "ExpenseLineDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "expense",
+              "subscription",
+              "limit",
+              "card"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedExpenseCategory"
+              }
+            ]
+          },
+          "nature": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseNature"
+              }
+            ]
+          },
+          "monthly": {
+            "type": "string"
+          },
+          "essential": {
+            "type": "boolean"
+          },
+          "daysGained": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Jours gagnés au rythme actuel sans cette dépense"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "category",
+          "nature",
+          "monthly",
+          "essential",
+          "daysGained"
+        ]
+      },
+      "ObligationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "essential": {
+            "type": "boolean",
+            "description": "Faux : comptée au rythme actuel seulement"
+          }
+        },
+        "required": [
+          "name",
+          "amount",
+          "date",
+          "essential"
+        ]
+      },
+      "LiquidAssetKind": {
+        "type": "string",
+        "enum": [
+          "CHEQUING",
+          "SAVINGS",
+          "CASH",
+          "OTHER"
+        ]
+      },
+      "LiquidAssetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LiquidAssetKind"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "amount",
+          "asOf"
+        ]
+      },
+      "LiquidGoalDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isEmergency": {
+            "type": "boolean"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "liquid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isEmergency",
+          "amount",
+          "liquid"
+        ]
+      },
+      "LiquidityDto": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string",
+            "nullable": true,
+            "description": "Solde estimé du compte principal. Null si aucun solde relevé."
+          },
+          "accountAsOf": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiquidAssetDto"
+            }
+          },
+          "goals": {
+            "description": "Objectifs d’épargne ouverts",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiquidGoalDto"
+            }
+          },
+          "total": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null si aucune somme n’est enregistrée. Le crédit disponible n’y est jamais."
+          }
+        },
+        "required": [
+          "account",
+          "accountAsOf",
+          "assets",
+          "goals",
+          "total"
+        ]
+      },
+      "ContinuingIncomeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "monthly": {
+            "type": "string"
+          },
+          "continues": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "monthly",
+          "continues"
+        ]
+      },
+      "EmergencyTierDto": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "number",
+            "enum": [
+              1,
+              3,
+              6,
+              9,
+              12
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "remaining": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "recommendedMonthly": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pour combler le manque en 12 mois sans dépasser le budget. Null sans revenu connu."
+          },
+          "estimatedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Au versement prévu, sinon au versement recommandé"
+          }
+        },
+        "required": [
+          "months",
+          "target",
+          "remaining",
+          "percent",
+          "recommendedMonthly",
+          "estimatedOn"
+        ]
+      },
+      "EmergencyFundDto": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "string",
+            "description": "Somme des objectifs « Fonds d’urgence » ouverts"
+          },
+          "coveredMonths": {
+            "type": "number",
+            "nullable": true,
+            "description": "Mois de dépenses essentielles couverts. Null sans dépense essentielle."
+          },
+          "goalCount": {
+            "type": "integer",
+            "description": "Objectifs « Fonds d’urgence » ouverts"
+          },
+          "goalTarget": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cible enregistrée"
+          },
+          "plannedMonthly": {
+            "type": "string",
+            "nullable": true,
+            "description": "Versement prévu chaque mois"
+          },
+          "targetMonths": {
+            "type": "number",
+            "enum": [
+              1,
+              3,
+              6,
+              9,
+              12
+            ],
+            "description": "Palier visé"
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmergencyTierDto"
+            }
+          }
+        },
+        "required": [
+          "saved",
+          "coveredMonths",
+          "goalCount",
+          "goalTarget",
+          "plannedMonthly",
+          "targetMonths",
+          "tiers"
+        ]
+      },
+      "SafetyOverviewDto": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "description": "Estimation, un résultat par scénario",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutonomyDto"
+            }
+          },
+          "lines": {
+            "description": "De la plus lourde à la plus légère",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseLineDto"
+            }
+          },
+          "essentialMonthly": {
+            "type": "string",
+            "description": "Dépenses essentielles par mois, minimums des cartes compris"
+          },
+          "obligations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObligationDto"
+            }
+          },
+          "liquidity": {
+            "$ref": "#/components/schemas/LiquidityDto"
+          },
+          "incomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContinuingIncomeDto"
+            }
+          },
+          "emergencyFund": {
+            "$ref": "#/components/schemas/EmergencyFundDto"
+          },
+          "variableReduction": {
+            "type": "number"
+          },
+          "notApplicable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportedExpenseCategory"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "description": "Catégories courantes sans aucun montant : l’autonomie est sans doute surestimée",
+            "items": {
+              "$ref": "#/components/schemas/ReportedExpenseCategory"
+            }
+          },
+          "cardDebt": {
+            "type": "string",
+            "description": "Soldes de cartes non déduits : seuls les minimums sont comptés"
+          },
+          "hasOtherCurrencies": {
+            "type": "boolean",
+            "description": "Des dépenses dans une autre devise sont exclues"
+          }
+        },
+        "required": [
+          "scenarios",
+          "lines",
+          "essentialMonthly",
+          "obligations",
+          "liquidity",
+          "incomes",
+          "emergencyFund",
+          "variableReduction",
+          "notApplicable",
+          "missing",
+          "cardDebt",
+          "hasOtherCurrencies"
+        ]
+      },
+      "SaveSafetySettingsDto": {
+        "type": "object",
+        "properties": {
+          "variableReduction": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 90
+          },
+          "notApplicable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportedExpenseCategory"
+            }
+          }
+        },
+        "required": [
+          "variableReduction",
+          "notApplicable"
+        ]
+      },
+      "SaveEssentialDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "expense",
+              "subscription",
+              "limit"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "Identifiant de la dépense ou de l’abonnement, ou catégorie de la limite"
+          },
+          "essential": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "essential"
+        ]
+      },
+      "SaveContinuesDto": {
+        "type": "object",
+        "properties": {
+          "continues": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "continues"
+        ]
+      },
+      "SaveLiquidDto": {
+        "type": "object",
+        "properties": {
+          "liquid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "liquid"
+        ]
+      },
+      "SaveEmergencyFundDto": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "number",
+            "enum": [
+              1,
+              3,
+              6,
+              9,
+              12
+            ]
+          },
+          "monthlyContribution": {
+            "type": "string",
+            "example": "16.99",
+            "nullable": true
+          }
+        },
+        "required": [
+          "months"
+        ]
+      },
+      "SaveAssetDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LiquidAssetKind"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "asOf": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "amount",
+          "asOf"
+        ]
+      },
       "HistoryMonthDto": {
         "type": "object",
         "properties": {
@@ -5449,6 +6373,36 @@
           "alerts"
         ]
       },
+      "SafetySummaryDto": {
+        "type": "object",
+        "properties": {
+          "autonomy": {
+            "description": "Scénario des dépenses essentielles",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutonomyDto"
+              }
+            ]
+          },
+          "emergencyMonths": {
+            "type": "number",
+            "nullable": true
+          },
+          "emergencyTarget": {
+            "type": "number"
+          },
+          "missingCount": {
+            "type": "number",
+            "description": "Nombre de catégories courantes sans montant"
+          }
+        },
+        "required": [
+          "autonomy",
+          "emergencyMonths",
+          "emergencyTarget",
+          "missingCount"
+        ]
+      },
       "CategoryCostDto": {
         "type": "object",
         "properties": {
@@ -5604,6 +6558,19 @@
           "savings": {
             "$ref": "#/components/schemas/SavingsOverviewDto"
           },
+          "safety": {
+            "$ref": "#/components/schemas/SafetySummaryDto"
+          },
+          "cards": {
+            "nullable": true,
+            "description": "Null si aucune carte ouverte",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardTotalsDto"
+              }
+            ]
+          },
           "subscriptions": {
             "$ref": "#/components/schemas/SubscriptionSummaryDto"
           },
@@ -5635,6 +6602,8 @@
           "month",
           "budget",
           "savings",
+          "safety",
+          "cards",
           "subscriptions",
           "toConfirm",
           "next30Days",

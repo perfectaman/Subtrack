@@ -28,6 +28,8 @@ model User {
   commitments       Commitment[]
   savingsGoals      SavingsGoal[]
   creditCards       CreditCard[]
+  liquidAssets      LiquidAsset[]
+  safetySettings    SafetySettings?
 }
 
 /// Seule l'empreinte SHA-256 du jeton est conservée, jamais le jeton.
@@ -124,6 +126,8 @@ model Subscription {
   /// Carte suivie sur laquelle l'achat est porté : il ne sort alors pas du compte.
   cardId                  String?               @db.Uuid
   card                    CreditCard?           @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  /// Dépense conservée sans salaire. Vide : choix proposé d'après la catégorie.
+  essential               Boolean?
 
   @@index([userId, archivedAt])
 }
@@ -207,6 +211,8 @@ model IncomeSource {
   updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   receipts       IncomeReceipt[]
+  /// Revenu maintenu sans emploi. Vide : choix proposé d'après le type.
+  continues      Boolean?
 
   @@index([userId])
 }
@@ -254,6 +260,8 @@ model RecurringExpense {
   /// Carte suivie sur laquelle l'achat est porté : il ne sort alors pas du compte.
   cardId        String?         @db.Uuid
   card          CreditCard?     @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  /// Dépense conservée sans salaire. Vide : choix proposé d'après la catégorie.
+  essential     Boolean?
 
   @@index([userId])
 }
@@ -311,6 +319,8 @@ model BudgetLimit {
   createdAt DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt DateTime                @updatedAt @db.Timestamptz(3)
   user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Dépense conservée sans salaire. Vide : choix proposé d'après la catégorie.
+  essential Boolean?
 
   @@unique([userId, category])
 }
@@ -375,6 +385,8 @@ model SavingsGoal {
   updatedAt           DateTime          @updatedAt @db.Timestamptz(3)
   user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   movements           SavingsMovement[]
+  /// Somme disponible rapidement, comptée dans l'autonomie.
+  liquid              Boolean           @default(true)
 
   @@index([userId])
 }
@@ -444,4 +456,38 @@ model CreditCardPayment {
   card      CreditCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
 
   @@index([cardId, paidOn])
+}
+
+enum LiquidAssetKind {
+  CHEQUING
+  SAVINGS
+  CASH
+  OTHER
+}
+
+/// Autre somme disponible, en dollars canadiens. Relevée à la main, sans mouvement automatique.
+model LiquidAsset {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  userId    String          @db.Uuid
+  name      String          @db.VarChar(60)
+  kind      LiquidAssetKind
+  amount    Decimal         @db.Decimal(10, 2)
+  asOf      DateTime        @db.Date
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @db.Timestamptz(3)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Réglages de la sécurité financière. L'autonomie elle-même est toujours recalculée.
+model SafetySettings {
+  userId            String                    @id @db.Uuid
+  /// Mois de dépenses essentielles visés par le fonds d'urgence.
+  emergencyMonths   Int                       @default(3)
+  /// Réduction des dépenses variables dans le scénario le plus économe, en pourcentage.
+  variableReduction Int                       @default(20)
+  /// Catégories courantes que l'utilisateur déclare ne pas payer.
+  notApplicable     ReportedExpenseCategory[]
+  user              User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

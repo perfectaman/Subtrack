@@ -7,7 +7,8 @@ const D = (value: number) => new Prisma.Decimal(value);
 const goal = (
   { deadline, monthly, moved = [], ...rest }: { deadline?: string; monthly?: number; moved?: [number, string][]; initial?: number } = {},
 ): GoalWithMovements => ({
-  id: 'x', userId: 'x', name: 'x', kind: 'OTHER', notes: null, closedAt: null, createdAt: new Date(), updatedAt: new Date(),
+  id: 'x', userId: 'x', name: 'x', kind: 'OTHER',
+  liquid: true, notes: null, closedAt: null, createdAt: new Date(), updatedAt: new Date(),
   target: D(1200),
   initialAmount: D(rest.initial ?? 0),
   deadline: deadline ? fromIsoDate(deadline) : null,

@@ -1,8 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { BudgetCategoryDto } from '../budget/budget.dto.js';
+import { CardTotalsDto } from '../cards/cards.dto.js';
 import { MoneyDto } from '../common/money.js';
 import { SubscriptionCategory } from '../generated/prisma/enums.js';
 import { DUE_KINDS, type DueKind } from '../planning/plan.js';
+import { SafetySummaryDto } from '../safety/safety.dto.js';
 import { SavingsOverviewDto } from '../savings/savings.dto.js';
 
 export class DueItemDto extends MoneyDto {
@@ -59,6 +61,8 @@ export class DashboardDto {
   @ApiProperty({ type: MonthSummaryDto }) month: MonthSummaryDto;
   @ApiProperty({ type: BudgetSummaryDto }) budget: BudgetSummaryDto;
   @ApiProperty({ type: SavingsOverviewDto }) savings: SavingsOverviewDto;
+  @ApiProperty({ type: SafetySummaryDto }) safety: SafetySummaryDto;
+  @ApiProperty({ type: CardTotalsDto, nullable: true, description: 'Null si aucune carte ouverte' }) cards: CardTotalsDto | null;
   @ApiProperty({ type: SubscriptionSummaryDto }) subscriptions: SubscriptionSummaryDto;
   @ApiProperty({ type: [DueItemDto], description: 'Échéances arrivées, à confirmer' }) toConfirm: DueItemDto[];
   @ApiProperty({ type: [DueItemDto], description: 'Prévision : 30 prochains jours' }) next30Days: DueItemDto[];

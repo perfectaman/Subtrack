@@ -8,7 +8,8 @@ import { Prisma, type CreditCard } from '../generated/prisma/client.js';
 import { cardPayments } from '../planning/plan.js';
 import { PlanningService } from '../planning/planning.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { dueCardSchedule, plannedPayment, utilization, utilizationLevel } from './card-status.js';
+import { dueCardSchedule, minimumDue, plannedPayment, utilization, utilizationLevel } from './card-status.js';
+import type { CardWithBalance } from './card-status.js';
 import type {
   CardDetailsDto,
   CardDto,
@@ -21,7 +22,6 @@ import type {
 } from './cards.dto.js';
 
 const SHOWN_CHARGES = 20;
-type CardWithBalance = { card: CreditCard; balance: Prisma.Decimal };
 const sum = (amounts: Prisma.Decimal[]) => Prisma.Decimal.sum(0, ...amounts);
 const notFound = () => new NotFoundException('Cette carte est introuvable.');
 
@@ -177,8 +177,6 @@ function toData(dto: SaveCardDto) {
     notes: dto.notes ?? null,
   };
 }
-
-const minimumDue = ({ card, balance }: CardWithBalance) => Prisma.Decimal.max(0, Prisma.Decimal.min(card.minimumPayment, balance));
 
 function totalsOf(cards: CardWithBalance[]): CardTotalsDto {
   const limit = sum(cards.map(({ card }) => card.limit));

@@ -21,6 +21,8 @@ import { IncomesController } from './incomes/incomes.controller.js';
 import { IncomesService } from './incomes/incomes.service.js';
 import { PlanningService } from './planning/planning.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SafetyController } from './safety/safety.controller.js';
+import { SafetyService } from './safety/safety.service.js';
 import { SavingsController } from './savings/savings.controller.js';
 import { SavingsService } from './savings/savings.service.js';
 import { SubscriptionsController } from './subscriptions/subscriptions.controller.js';
@@ -45,6 +47,7 @@ import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
     CommitmentsController,
     SavingsController,
     CardsController,
+    SafetyController,
     AnalysisController,
     DashboardController,
     ExportController,
@@ -60,6 +63,7 @@ import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
     CommitmentsService,
     SavingsService,
     CardsService,
+    SafetyService,
     AnalysisService,
     DashboardService,
   ],
