@@ -50,6 +50,7 @@ export function toSubscriptionDto(subscription: Subscription, today: IsoDate): S
     endDate: optionalIsoDate(subscription.endDate),
     paymentMethod: subscription.paymentMethod,
     paymentLabel: subscription.paymentLabel,
+    cardId: subscription.cardId,
     url: subscription.url,
     notes: subscription.notes,
     archived: subscription.archivedAt !== null,

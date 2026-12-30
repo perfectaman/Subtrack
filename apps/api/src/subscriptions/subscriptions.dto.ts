@@ -6,6 +6,7 @@ import {
   IsKnown,
   IsName,
   IsOptionalCalendarDate,
+  IsOptionalCard,
   IsOptionalPaymentLabel,
   IsOptionalPaymentMethod,
   IsOptionalText,
@@ -53,6 +54,9 @@ export class SaveSubscriptionDto extends RecurrenceInputDto {
 
   @IsOptionalPaymentLabel()
   paymentLabel?: string | null;
+
+  @IsOptionalCard()
+  cardId?: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true, example: 'https://www.netflix.com' })
   @mapString((value) => (value && !/^[a-z][a-z\d+.-]*:/i.test(value) ? `https://${value}` : value || null))
@@ -102,6 +106,7 @@ export class SubscriptionDto {
   @ApiProperty({ type: String, format: 'date', nullable: true }) endDate: string | null;
   @ApiProperty({ enum: PaymentMethod, enumName: 'PaymentMethod', nullable: true }) paymentMethod: PaymentMethod | null;
   @ApiProperty({ type: String, nullable: true }) paymentLabel: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Carte suivie qui paie l’abonnement' }) cardId: string | null;
   @ApiProperty({ type: String, nullable: true }) url: string | null;
   @ApiProperty({ type: String, nullable: true }) notes: string | null;
   @ApiProperty() archived: boolean;

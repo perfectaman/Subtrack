@@ -12,6 +12,10 @@ export const FORECAST_MONTHS = 12;
 export const PLANNED_KINDS = ['subscription', 'expense', 'income', 'commitment'] as const;
 export type PlannedKind = (typeof PLANNED_KINDS)[number];
 
+/** Tout ce qui peut attendre une confirmation. */
+export const DUE_KINDS = [...PLANNED_KINDS, 'card'] as const;
+export type DueKind = (typeof DUE_KINDS)[number];
+
 export interface PlannedItem {
   kind: PlannedKind;
   id: string;
@@ -36,9 +40,21 @@ export interface PlannedSaving {
   savedThisMonth: Decimal;
 }
 
+/** Carte de crédit à rembourser, en dollars canadiens. */
+export interface PlannedCard {
+  id: string;
+  name: string;
+  /** Solde dû aujourd'hui. */
+  balance: Decimal;
+  /** Paiement prévu à chaque échéance, ou null si le solde est payé en entier. */
+  payment: Decimal | null;
+  schedule: DueSchedule;
+}
+
 export interface Plan {
   items: PlannedItem[];
   savings: PlannedSaving[];
+  cards: PlannedCard[];
   /** Limites mensuelles en dollars canadiens. */
   limits: AmountByCategory;
 }
@@ -95,6 +111,32 @@ export function monthOutlook(
   return { income, scheduled, scheduledByCategory, reserved };
 }
 
+/**
+ * Paiements prévus jusqu'à `until`, tant qu'il reste un solde. Une échéance passée n'en fait
+ * qu'une avec les précédentes : un seul paiement suffit à régulariser la carte.
+ */
+export function cardPayments({ balance, payment, schedule }: PlannedCard, today: IsoDate, until: IsoDate) {
+  const payments: { date: IsoDate; amount: Decimal }[] = [];
+  let left = balance;
+  let date = schedule.next;
+  while (date <= until && left.gt(0)) {
+    const amount = payment ? Prisma.Decimal.min(left, payment) : left;
+    if (amount.isZero()) break;
+    payments.push({ date, amount });
+    left = left.sub(amount);
+    date = nextOccurrence(schedule, date < today ? today : date);
+  }
+  return payments;
+}
+
+/** Même calcul, regroupé par date de sortie du compte : ce qui est en retard part aujourd'hui. */
+function cardOutflows({ cards }: Plan, today: IsoDate): { date: IsoDate; amount: Decimal }[] {
+  const until = endOfMonth(addMonths(startOfMonth(today), FORECAST_MONTHS));
+  return cards.flatMap((card) =>
+    cardPayments(card, today, until).map(({ date, amount }) => ({ date: date < today ? today : date, amount })),
+  );
+}
+
 /** Versements des prochains mois, mois en cours compris, jusqu'à ce que l'objectif soit atteint. */
 export function contributions({ remaining, monthly, savedThisMonth }: PlannedSaving, count: number): Decimal[] {
   let left = Prisma.Decimal.max(0, remaining);
@@ -123,6 +165,8 @@ export interface ProjectedMonth {
   spending: Decimal;
   /** Revenus moins dépenses, avant épargne. */
   net: Decimal;
+  /** Paiements de cartes de crédit encore prévus. Ils règlent des achats déjà comptés comme dépenses. */
+  cardPayments: Decimal;
   /** Versements encore prévus vers l'épargne. */
   savings: Decimal;
   endBalance: Decimal | null;
@@ -131,7 +175,7 @@ export interface ProjectedMonth {
 export interface Projection {
   /** Mois en cours (réel et prévu), puis douze mois complets. */
   months: ProjectedMonth[];
-  /** Moyenne mensuelle des revenus moins les dépenses sur les douze mois complets. */
+  /** Moyenne mensuelle des revenus moins les dépenses et les paiements de cartes, sur les douze mois complets. */
   savingsCapacity: Decimal;
   /** Solde quotidien le plus bas de la période, si le solde du jour est connu. */
   lowest: { date: IsoDate; amount: Decimal } | null;
@@ -140,6 +184,7 @@ export interface Projection {
 export function project(plan: Plan, today: IsoDate, actuals: Actuals, balance: Decimal | null): Projection {
   const start = startOfMonth(today);
   const savings = savingsByMonth(plan);
+  const outflows = cardOutflows(plan, today);
   let running = balance;
   const months = Array.from({ length: FORECAST_MONTHS + 1 }, (_, index): ProjectedMonth => {
     const current = index === 0;
@@ -149,18 +194,19 @@ export function project(plan: Plan, today: IsoDate, actuals: Actuals, balance: D
     const spending = outlook.scheduled.get(PRIMARY_CURRENCY).add(outlook.reserved);
     // Le solde du jour tient déjà compte de ce qui a été reçu et dépensé.
     const saved = savings[index] ?? zero();
-    running = running && running.add(income).sub(spending).sub(saved);
+    const paid = Prisma.Decimal.sum(0, ...outflows.filter(({ date }) => date >= range.start && date <= range.end).map(({ amount }) => amount));
+    running = running && running.add(income).sub(spending).sub(paid).sub(saved);
     const total = {
       income: current ? income.add(actuals.received) : income,
       spending: current ? spending.add(actuals.spent) : spending,
     };
-    return { month: range.start.slice(0, 7), ...total, net: total.income.sub(total.spending), savings: saved, endBalance: running };
+    return { month: range.start.slice(0, 7), ...total, net: total.income.sub(total.spending), cardPayments: paid, savings: saved, endBalance: running };
   });
 
   return {
     months,
-    savingsCapacity: Prisma.Decimal.sum(...months.slice(1).map(({ net }) => net)).div(FORECAST_MONTHS),
-    lowest: balance && lowestBalance(plan, savings, today, actuals, balance),
+    savingsCapacity: Prisma.Decimal.sum(...months.slice(1).map(({ net, cardPayments: paid }) => net.sub(paid))).div(FORECAST_MONTHS),
+    lowest: balance && lowestBalance(plan, savings, outflows, today, actuals, balance),
   };
 }
 
@@ -168,7 +214,14 @@ export function project(plan: Plan, today: IsoDate, actuals: Actuals, balance: D
  * Suit le solde jour par jour. Le même jour, les sorties passent avant les rentrées, et le
  * reste des limites et l'épargne partent en fin de mois.
  */
-function lowestBalance(plan: Plan, savings: Decimal[], today: IsoDate, actuals: Actuals, balance: Decimal) {
+function lowestBalance(
+  plan: Plan,
+  savings: Decimal[],
+  outflows: { date: IsoDate; amount: Decimal }[],
+  today: IsoDate,
+  actuals: Actuals,
+  balance: Decimal,
+) {
   const start = startOfMonth(today);
   const end = endOfMonth(addMonths(start, FORECAST_MONTHS));
   const days = new Map<IsoDate, { out: Decimal; in: Decimal }>();
@@ -184,6 +237,7 @@ function lowestBalance(plan: Plan, savings: Decimal[], today: IsoDate, actuals: 
       if (date >= start) move(date < today ? today : date, category ? 'out' : 'in', amount);
     }
   }
+  for (const { date, amount } of outflows) move(date, 'out', amount);
   for (let index = 0; index <= FORECAST_MONTHS; index++) {
     const range = monthOf(addMonths(start, index));
     const spent = index === 0 ? actuals.spentByCategory : undefined;
@@ -208,11 +262,12 @@ export function fromToday(schedule: DueSchedule | OneOff, today: IsoDate): DueSc
 }
 
 export const projectionToJson = ({ months, savingsCapacity, lowest }: Projection) => ({
-  months: months.map(({ month, income, spending, net, savings, endBalance }) => ({
+  months: months.map(({ month, income, spending, net, cardPayments: paid, savings, endBalance }) => ({
     month,
     income: formatAmount(income),
     spending: formatAmount(spending),
     net: formatAmount(net),
+    cardPayments: formatAmount(paid),
     savings: formatAmount(savings),
     endBalance: endBalance && formatAmount(endBalance),
   })),

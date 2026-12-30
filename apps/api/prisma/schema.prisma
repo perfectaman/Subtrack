@@ -27,6 +27,7 @@ model User {
   accountBalance    AccountBalance?
   commitments       Commitment[]
   savingsGoals      SavingsGoal[]
+  creditCards       CreditCard[]
 }
 
 /// Seule l'empreinte SHA-256 du jeton est conservée, jamais le jeton.
@@ -120,6 +121,9 @@ model Subscription {
   updatedAt               DateTime              @updatedAt @db.Timestamptz(3)
   user                    User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   payments                SubscriptionPayment[]
+  /// Carte suivie sur laquelle l'achat est porté : il ne sort alors pas du compte.
+  cardId                  String?               @db.Uuid
+  card                    CreditCard?           @relation(fields: [cardId], references: [id], onDelete: SetNull)
 
   @@index([userId, archivedAt])
 }
@@ -133,6 +137,9 @@ model SubscriptionPayment {
   paidOn         DateTime     @db.Date
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  /// Carte suivie sur laquelle l'achat est porté : il ne sort alors pas du compte.
+  cardId         String?      @db.Uuid
+  card           CreditCard?  @relation(fields: [cardId], references: [id], onDelete: SetNull)
 
   @@unique([subscriptionId, paidOn])
 }
@@ -244,6 +251,9 @@ model RecurringExpense {
   updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
   user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   expenses      Expense[]
+  /// Carte suivie sur laquelle l'achat est porté : il ne sort alors pas du compte.
+  cardId        String?         @db.Uuid
+  card          CreditCard?     @relation(fields: [cardId], references: [id], onDelete: SetNull)
 
   @@index([userId])
 }
@@ -265,6 +275,9 @@ model Expense {
   createdAt     DateTime          @default(now()) @db.Timestamptz(3)
   user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   recurring     RecurringExpense? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  /// Carte suivie sur laquelle l'achat est porté : il ne sort alors pas du compte.
+  cardId        String?           @db.Uuid
+  card          CreditCard?       @relation(fields: [cardId], references: [id], onDelete: SetNull)
 
   @@index([userId, spentOn])
   @@index([recurringId])
@@ -376,4 +389,59 @@ model SavingsMovement {
   goal      SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
 
   @@index([goalId, movedOn])
+}
+
+enum CardPaymentMode {
+  MINIMUM
+  FIXED
+  FULL
+}
+
+/// Carte de crédit suivie, en dollars canadiens. Jamais de numéro de carte.
+model CreditCard {
+  id                   String                @id @default(uuid(7)) @db.Uuid
+  userId               String                @db.Uuid
+  bank                 String                @db.VarChar(60)
+  name                 String                @db.VarChar(60)
+  limit                Decimal               @db.Decimal(10, 2)
+  /// Solde dû relevé par l'utilisateur. Négatif si la banque lui doit de l'argent.
+  recordedBalance      Decimal               @db.Decimal(10, 2)
+  asOf                 DateTime              @db.Date
+  /// Moment de la saisie : départage les mouvements datés du même jour.
+  recordedAt           DateTime              @default(now()) @db.Timestamptz(3)
+  /// Taux annuel en pourcentage : 19,99.
+  annualRate           Decimal               @db.Decimal(5, 2)
+  minimumPayment       Decimal               @db.Decimal(10, 2)
+  paymentMode          CardPaymentMode
+  /// Paiement mensuel prévu en mode FIXED.
+  fixedPayment         Decimal?              @db.Decimal(10, 2)
+  /// Prochaine échéance non confirmée. Peut être passée.
+  nextDueDate          DateTime              @db.Date
+  /// Origine du calcul des échéances : conserve le jour 31 malgré les mois courts.
+  dueAnchor            DateTime              @db.Date
+  statementDay         Int?
+  notes                String?               @db.VarChar(2000)
+  closedAt             DateTime?             @db.Timestamptz(3)
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3)
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments             CreditCardPayment[]
+  expenses             Expense[]
+  recurringExpenses    RecurringExpense[]
+  subscriptions        Subscription[]
+  subscriptionPayments SubscriptionPayment[]
+
+  @@index([userId])
+}
+
+/// Paiement réel de la carte depuis le compte. Ce n'est pas une dépense : les achats en sont déjà.
+model CreditCardPayment {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  cardId    String     @db.Uuid
+  amount    Decimal    @db.Decimal(10, 2)
+  paidOn    DateTime   @db.Date
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  card      CreditCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, paidOn])
 }

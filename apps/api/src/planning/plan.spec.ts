@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { monthOf } from '../common/dates.js';
 import type { DueSchedule } from '../common/recurrence.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { fromToday, monthOutlook, project, projectionToJson, type Actuals, type Plan, type PlannedItem } from './plan.js';
+import { cardPayments, fromToday, monthOutlook, project, projectionToJson, type Actuals, type Plan, type PlannedItem } from './plan.js';
 
 const D = (value: number) => new Prisma.Decimal(value);
 const monthly = (next: string): DueSchedule => ({ interval: { unit: 'MONTH', count: 1 }, anchor: next, next });
@@ -20,7 +20,7 @@ const item = (overrides: Partial<PlannedItem>): PlannedItem => ({
 const pay = (amount: number, next: string) =>
   item({ kind: 'income', category: null, amount: D(amount), schedule: monthly(next) });
 const nothing: Actuals = { received: D(0), spent: D(0), spentByCategory: new Map() };
-const plan = (items: PlannedItem[], limits: Plan['limits'] = new Map()): Plan => ({ items, limits, savings: [] });
+const plan = (items: PlannedItem[], limits: Plan['limits'] = new Map()): Plan => ({ items, limits, savings: [], cards: [] });
 const january = monthOf('2027-01-01');
 
 describe('monthOutlook', () => {
@@ -61,7 +61,7 @@ describe('project', () => {
     const actuals = { received: D(500), spent: D(200), spentByCategory: new Map([['LEISURE', D(200)]] as const) };
     const result = projectionToJson(project(plan([item({}), pay(300, '2027-01-15')]), '2027-01-10', actuals, D(1000)));
     expect(result.months).toHaveLength(13);
-    expect(result.months[0]).toEqual({ month: '2027-01', income: '800.00', spending: '300.00', net: '500.00', savings: '0.00', endBalance: '1200.00' });
+    expect(result.months[0]).toEqual({ month: '2027-01', income: '800.00', spending: '300.00', net: '500.00', cardPayments: '0.00', savings: '0.00', endBalance: '1200.00' });
     expect(result.months[1]).toMatchObject({ month: '2027-02', net: '200.00', endBalance: '1400.00' });
     expect(result.months[12]?.endBalance).toBe('3600.00');
     expect(result.savingsCapacity).toBe('200.00');
@@ -88,6 +88,24 @@ describe('project', () => {
     expect(result.months.slice(0, 3).map(({ endBalance }) => endBalance?.toNumber())).toEqual([-10, 190, 400]);
     expect(result.savingsCapacity.toNumber()).toBe(300);
     expect(result.lowest).toMatchObject({ date: '2027-01-31' });
+  });
+
+  it('rembourse une carte jusqu’à zéro sans y voir une dépense', () => {
+    const card = { id: 'c', name: 'c', balance: D(250), payment: D(100), schedule: monthly('2026-12-31') };
+    const result = project({ ...plan([pay(300, '2027-02-15')]), cards: [card] }, '2027-01-10', nothing, D(500));
+    // L'échéance de décembre, en retard, part aujourd'hui ; celle du 31 janvier suit.
+    expect(result.months.slice(0, 4).map(({ cardPayments: paid }) => paid.toNumber())).toEqual([200, 50, 0, 0]);
+    expect(result.months.slice(0, 3).map(({ endBalance }) => endBalance?.toNumber())).toEqual([300, 550, 850]);
+    expect(result.months[0]?.spending.toNumber()).toBe(0);
+    expect(result.savingsCapacity.toFixed(2)).toBe('295.83');
+    expect(result.lowest).toMatchObject({ date: '2027-01-31' });
+  });
+
+  it('règle le solde en entier à la prochaine échéance', () => {
+    const card = { id: 'c', name: 'c', balance: D(250), payment: null, schedule: monthly('2027-01-31') };
+    expect(cardPayments(card, '2027-01-10', '2027-12-31')).toEqual([{ date: '2027-01-31', amount: D(250) }]);
+    expect(cardPayments({ ...card, balance: D(-20) }, '2027-01-10', '2027-12-31')).toEqual([]);
+    expect(cardPayments({ ...card, payment: D(0) }, '2027-01-10', '2027-12-31')).toEqual([]);
   });
 
   it("n'invente pas de solde", () => {

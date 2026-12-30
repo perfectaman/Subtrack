@@ -1805,6 +1805,419 @@
         ]
       }
     },
+    "/api/cards": {
+      "get": {
+        "operationId": "CardsController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Cartes suivies, soldes et utilisation du crédit, en CAD",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      },
+      "post": {
+        "operationId": "CardsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute une carte",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}": {
+      "get": {
+        "operationId": "CardsController_details",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Carte, paiements et derniers achats",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      },
+      "put": {
+        "operationId": "CardsController_replace",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Remplace les informations d’une carte, sauf son solde",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      },
+      "delete": {
+        "operationId": "CardsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Supprime une carte et ses paiements. Les achats restent des dépenses.",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}/balance": {
+      "put": {
+        "operationId": "CardsController_saveBalance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCardBalanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Enregistre le solde relevé sur la carte",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}/close": {
+      "post": {
+        "operationId": "CardsController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ferme une carte sans solde, en gardant son historique",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}/reopen": {
+      "post": {
+        "operationId": "CardsController_reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Rouvre une carte",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}/confirm-due": {
+      "post": {
+        "operationId": "CardsController_confirmDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Confirme le paiement de l’échéance et passe à la suivante",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}/skip-due": {
+      "post": {
+        "operationId": "CardsController_skipDue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleDueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Passe à l’échéance suivante sans enregistrer de paiement",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}/payments": {
+      "post": {
+        "operationId": "CardsController_addPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardPaymentInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Ajoute un paiement, sans changer l’échéance",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
+    "/api/cards/{id}/payments/{paymentId}": {
+      "delete": {
+        "operationId": "CardsController_removePayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Retire un paiement saisi par erreur",
+        "tags": [
+          "Cartes de crédit"
+        ]
+      }
+    },
     "/api/analysis": {
       "get": {
         "operationId": "AnalysisController_get",
@@ -2163,6 +2576,11 @@
             "type": "string",
             "nullable": true
           },
+          "cardId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Carte suivie qui paie l’abonnement"
+          },
           "url": {
             "type": "string",
             "nullable": true
@@ -2194,6 +2612,7 @@
           "endDate",
           "paymentMethod",
           "paymentLabel",
+          "cardId",
           "url",
           "notes",
           "archived"
@@ -2315,6 +2734,11 @@
             "type": "string",
             "nullable": true
           },
+          "cardId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Carte suivie qui paie l’abonnement"
+          },
           "url": {
             "type": "string",
             "nullable": true
@@ -2352,6 +2776,7 @@
           "endDate",
           "paymentMethod",
           "paymentLabel",
+          "cardId",
           "url",
           "notes",
           "archived",
@@ -2447,6 +2872,11 @@
             "type": "string",
             "nullable": true,
             "maxLength": 60
+          },
+          "cardId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "url": {
             "type": "string",
@@ -2979,6 +3409,11 @@
             "type": "string",
             "nullable": true
           },
+          "cardId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Carte suivie sur laquelle la dépense est portée"
+          },
           "notes": {
             "type": "string",
             "nullable": true
@@ -3028,6 +3463,7 @@
           "currency",
           "paymentMethod",
           "paymentLabel",
+          "cardId",
           "notes",
           "category",
           "intervalUnit",
@@ -3092,6 +3528,11 @@
             "type": "string",
             "nullable": true
           },
+          "cardId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Carte suivie sur laquelle la dépense est portée"
+          },
           "notes": {
             "type": "string",
             "nullable": true
@@ -3125,6 +3566,7 @@
           "currency",
           "paymentMethod",
           "paymentLabel",
+          "cardId",
           "notes",
           "category",
           "spentOn",
@@ -3275,6 +3717,11 @@
             "nullable": true,
             "maxLength": 60
           },
+          "cardId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "notes": {
             "type": "string",
             "nullable": true,
@@ -3361,6 +3808,11 @@
             "type": "string",
             "nullable": true,
             "maxLength": 60
+          },
+          "cardId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "notes": {
             "type": "string",
@@ -3468,6 +3920,10 @@
             "type": "string",
             "description": "Revenus moins dépenses, avant épargne"
           },
+          "cardPayments": {
+            "type": "string",
+            "description": "Paiements de cartes encore prévus. Ils ne sont pas des dépenses."
+          },
           "savings": {
             "type": "string",
             "description": "Versements encore prévus vers les objectifs d’épargne"
@@ -3482,6 +3938,7 @@
           "income",
           "spending",
           "net",
+          "cardPayments",
           "savings",
           "endBalance"
         ]
@@ -3536,7 +3993,7 @@
           },
           "savingsCapacity": {
             "type": "string",
-            "description": "Moyenne mensuelle sur les douze mois complets"
+            "description": "Moyenne mensuelle sur les douze mois complets, paiements de cartes déduits"
           },
           "lowest": {
             "nullable": true,
@@ -3691,7 +4148,7 @@
           },
           "savingsCapacity": {
             "type": "string",
-            "description": "Moyenne mensuelle sur les douze mois complets"
+            "description": "Moyenne mensuelle sur les douze mois complets, paiements de cartes déduits"
           },
           "lowest": {
             "nullable": true,
@@ -4208,6 +4665,536 @@
           "movedOn"
         ]
       },
+      "CardPaymentMode": {
+        "type": "string",
+        "enum": [
+          "MINIMUM",
+          "FIXED",
+          "FULL"
+        ]
+      },
+      "CardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string",
+            "description": "Solde relevé, achats portés à la carte et paiements enregistrés depuis"
+          },
+          "recordedBalance": {
+            "type": "string",
+            "description": "Solde relevé par l’utilisateur"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "available": {
+            "type": "string",
+            "description": "Limite moins solde. N’est jamais compté comme une épargne."
+          },
+          "utilization": {
+            "type": "number",
+            "example": 42.5,
+            "description": "Pourcentage de la limite utilisé"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MODERATE",
+              "HIGH",
+              "NEAR_LIMIT"
+            ]
+          },
+          "annualRate": {
+            "type": "string"
+          },
+          "monthlyInterest": {
+            "type": "string",
+            "description": "Estimation : un mois d’intérêts sur le solde actuel, s’il n’est pas payé en entier"
+          },
+          "minimumPayment": {
+            "type": "string"
+          },
+          "paymentMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardPaymentMode"
+              }
+            ]
+          },
+          "fixedPayment": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextDueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "nextPayment": {
+            "type": "string",
+            "nullable": true,
+            "description": "Paiement prévu à la prochaine échéance. Null s’il n’y a rien à payer."
+          },
+          "isDue": {
+            "type": "boolean",
+            "description": "L’échéance est arrivée et attend une confirmation"
+          },
+          "statementDay": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "closed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "bank",
+          "name",
+          "limit",
+          "balance",
+          "recordedBalance",
+          "asOf",
+          "available",
+          "utilization",
+          "level",
+          "annualRate",
+          "monthlyInterest",
+          "minimumPayment",
+          "paymentMode",
+          "fixedPayment",
+          "nextDueDate",
+          "nextPayment",
+          "isDue",
+          "statementDay",
+          "notes",
+          "closed"
+        ]
+      },
+      "CardTotalsDto": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "available": {
+            "type": "string"
+          },
+          "utilization": {
+            "type": "number"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MODERATE",
+              "HIGH",
+              "NEAR_LIMIT"
+            ]
+          },
+          "minimumPayments": {
+            "type": "string",
+            "description": "Paiements minimums des cartes qui ont un solde"
+          }
+        },
+        "required": [
+          "limit",
+          "balance",
+          "available",
+          "utilization",
+          "level",
+          "minimumPayments"
+        ]
+      },
+      "CardOverviewDto": {
+        "type": "object",
+        "properties": {
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardDto"
+            }
+          },
+          "totals": {
+            "description": "Cartes ouvertes seulement, en CAD",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardTotalsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cards",
+          "totals"
+        ]
+      },
+      "CreateCardDto": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "limit": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "annualRate": {
+            "type": "string",
+            "example": "19.99"
+          },
+          "minimumPayment": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "paymentMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardPaymentMode"
+              }
+            ]
+          },
+          "fixedPayment": {
+            "type": "string",
+            "example": "16.99",
+            "nullable": true
+          },
+          "nextDueDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          },
+          "statementDay": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "balance": {
+            "type": "string",
+            "example": "-120.00"
+          },
+          "asOf": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "bank",
+          "name",
+          "limit",
+          "annualRate",
+          "minimumPayment",
+          "paymentMode",
+          "nextDueDate",
+          "balance",
+          "asOf"
+        ]
+      },
+      "CardPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "paidOn"
+        ]
+      },
+      "CardChargeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "date"
+        ]
+      },
+      "CardDetailsDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string",
+            "description": "Solde relevé, achats portés à la carte et paiements enregistrés depuis"
+          },
+          "recordedBalance": {
+            "type": "string",
+            "description": "Solde relevé par l’utilisateur"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "available": {
+            "type": "string",
+            "description": "Limite moins solde. N’est jamais compté comme une épargne."
+          },
+          "utilization": {
+            "type": "number",
+            "example": 42.5,
+            "description": "Pourcentage de la limite utilisé"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MODERATE",
+              "HIGH",
+              "NEAR_LIMIT"
+            ]
+          },
+          "annualRate": {
+            "type": "string"
+          },
+          "monthlyInterest": {
+            "type": "string",
+            "description": "Estimation : un mois d’intérêts sur le solde actuel, s’il n’est pas payé en entier"
+          },
+          "minimumPayment": {
+            "type": "string"
+          },
+          "paymentMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardPaymentMode"
+              }
+            ]
+          },
+          "fixedPayment": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextDueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "nextPayment": {
+            "type": "string",
+            "nullable": true,
+            "description": "Paiement prévu à la prochaine échéance. Null s’il n’y a rien à payer."
+          },
+          "isDue": {
+            "type": "boolean",
+            "description": "L’échéance est arrivée et attend une confirmation"
+          },
+          "statementDay": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "payments": {
+            "description": "Du plus récent au plus ancien",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardPaymentDto"
+            }
+          },
+          "charges": {
+            "description": "Vingt derniers achats portés à la carte",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardChargeDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "bank",
+          "name",
+          "limit",
+          "balance",
+          "recordedBalance",
+          "asOf",
+          "available",
+          "utilization",
+          "level",
+          "annualRate",
+          "monthlyInterest",
+          "minimumPayment",
+          "paymentMode",
+          "fixedPayment",
+          "nextDueDate",
+          "nextPayment",
+          "isDue",
+          "statementDay",
+          "notes",
+          "closed",
+          "payments",
+          "charges"
+        ]
+      },
+      "SaveCardDto": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "limit": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "annualRate": {
+            "type": "string",
+            "example": "19.99"
+          },
+          "minimumPayment": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "paymentMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardPaymentMode"
+              }
+            ]
+          },
+          "fixedPayment": {
+            "type": "string",
+            "example": "16.99",
+            "nullable": true
+          },
+          "nextDueDate": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          },
+          "statementDay": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "bank",
+          "name",
+          "limit",
+          "annualRate",
+          "minimumPayment",
+          "paymentMode",
+          "nextDueDate"
+        ]
+      },
+      "SaveCardBalanceDto": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "string",
+            "example": "-120.00"
+          },
+          "asOf": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "balance",
+          "asOf"
+        ]
+      },
+      "CardPaymentInputDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "16.99"
+          },
+          "paidOn": {
+            "type": "string",
+            "example": "2027-01-15",
+            "format": "date"
+          }
+        },
+        "required": [
+          "amount",
+          "paidOn"
+        ]
+      },
       "HistoryMonthDto": {
         "type": "object",
         "properties": {
@@ -4548,12 +5535,13 @@
               "subscription",
               "expense",
               "income",
-              "commitment"
+              "commitment",
+              "card"
             ]
           },
           "id": {
             "type": "string",
-            "description": "Identifiant de l'abonnement, de la dépense récurrente, de la source ou de l'engagement"
+            "description": "Identifiant de l'abonnement, de la dépense récurrente, de la source, de l'engagement ou de la carte"
           },
           "name": {
             "type": "string"

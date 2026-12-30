@@ -5,7 +5,7 @@ import { assertNotFuture } from '../common/settle-due.js';
 import { ExpensesService } from '../expenses/expenses.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { ReportedExpenseCategory } from '../generated/prisma/enums.js';
-import { monthOutlook, plannedSavings, project, projectionToJson, type AmountByCategory, type Plan } from '../planning/plan.js';
+import { cardPayments, monthOutlook, plannedSavings, project, projectionToJson, type AmountByCategory, type Plan } from '../planning/plan.js';
 import { PlanningService } from '../planning/planning.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { BudgetCategoryDto, BudgetOverviewDto, ForecastDto, LimitStatus, SaveBalanceDto } from './budget.dto.js';
@@ -55,7 +55,9 @@ export class BudgetService {
       },
       plannedSavings: formatAmount(plannedSavings(plan)),
       hasIncome: hasIncome(plan),
-      unconfirmedCount: plan.items.filter(({ schedule }) => schedule.next <= today).length,
+      unconfirmedCount:
+        plan.items.filter(({ schedule }) => schedule.next <= today).length +
+        plan.cards.filter((card) => cardPayments(card, today, today).length > 0).length,
       hasOtherCurrencies: plan.items.some(({ currency }) => currency !== PRIMARY_CURRENCY),
     };
   }

@@ -7,7 +7,7 @@ import { ExpensesService } from '../expenses/expenses.service.js';
 import type { Subscription } from '../generated/prisma/client.js';
 import type { SubscriptionCategory } from '../generated/prisma/enums.js';
 import { IncomesService } from '../incomes/incomes.service.js';
-import { FORECAST_MONTHS, monthOutlook, type Plan, type PlannedItem } from '../planning/plan.js';
+import { cardPayments, FORECAST_MONTHS, monthOutlook, type Plan } from '../planning/plan.js';
 import { PlanningService } from '../planning/planning.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SavingsService } from '../savings/savings.service.js';
@@ -48,7 +48,8 @@ export class DashboardService {
           spending.expenses.length +
           plan.items.length +
           savings.goals.length +
-          plan.limits.size ===
+          plan.limits.size +
+          plan.cards.length ===
           0 && !forecast.balance,
       month: {
         received: income.received,
@@ -68,7 +69,7 @@ export class DashboardService {
       },
       savings,
       subscriptions: summarize(subscriptions),
-      ...upcoming(plan.items, today),
+      ...upcoming(plan, today),
       forecast: spendingForecast(plan, today),
     };
   }
@@ -110,14 +111,20 @@ function summarize(subscriptions: Subscription[]): SubscriptionSummaryDto {
   };
 }
 
-function upcoming(planned: PlannedItem[], today: IsoDate): Pick<DashboardDto, 'toConfirm' | 'next30Days'> {
+function upcoming({ items, cards }: Plan, today: IsoDate): Pick<DashboardDto, 'toConfirm' | 'next30Days'> {
   const toConfirm: DueItemDto[] = [];
   const next30Days: DueItemDto[] = [];
-  for (const { schedule, amount, kind, id, name, currency, isGross } of planned) {
+  for (const { schedule, amount, kind, id, name, currency, isGross } of items) {
     const toDue = (date: IsoDate): DueItemDto => ({ kind, id, name, currency, isGross, amount: formatAmount(amount), date });
     if (schedule.next <= today) toConfirm.push(toDue(schedule.next));
     const dates = datesUntil(schedule, addDays(today, 30)).filter((date) => date > today);
     next30Days.push(...dates.map(toDue));
+  }
+  for (const card of cards) {
+    for (const { date, amount } of cardPayments(card, today, addDays(today, 30))) {
+      const due: DueItemDto = { kind: 'card', id: card.id, name: card.name, currency: PRIMARY_CURRENCY, isGross: false, amount: formatAmount(amount), date };
+      (date <= today ? toConfirm : next30Days).push(due);
+    }
   }
   const byDate = (a: DueItemDto, b: DueItemDto) => a.date.localeCompare(b.date);
   return { toConfirm: toConfirm.sort(byDate), next30Days: next30Days.sort(byDate) };

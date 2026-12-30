@@ -7,6 +7,7 @@ import {
   IsCalendarDate,
   IsKnown,
   IsName,
+  IsOptionalCard,
   IsOptionalPaymentLabel,
   IsOptionalPaymentMethod,
   IsOptionalText,
@@ -41,6 +42,9 @@ export class SaveRecurringExpenseDto extends RecurringInputDto {
   @IsOptionalPaymentLabel()
   paymentLabel?: string | null;
 
+  @IsOptionalCard()
+  cardId?: string | null;
+
   @IsOptionalText(2000, 'Notes')
   notes?: string | null;
 }
@@ -67,6 +71,9 @@ export class SaveExpenseDto extends CurrencyInputDto {
   @IsOptionalPaymentLabel()
   paymentLabel?: string | null;
 
+  @IsOptionalCard()
+  cardId?: string | null;
+
   @IsOptionalText(2000, 'Notes')
   notes?: string | null;
 }
@@ -79,6 +86,7 @@ class ExpenseBaseDto {
   @ApiProperty() currency: string;
   @ApiProperty({ enum: PaymentMethod, enumName: 'PaymentMethod', nullable: true }) paymentMethod: PaymentMethod | null;
   @ApiProperty({ type: String, nullable: true }) paymentLabel: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Carte suivie sur laquelle la dépense est portée' }) cardId: string | null;
   @ApiProperty({ type: String, nullable: true }) notes: string | null;
 }
 

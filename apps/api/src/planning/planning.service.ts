@@ -4,12 +4,13 @@ import { PRIMARY_CURRENCY } from '../common/money.js';
 import type { DueSchedule, OneOff } from '../common/recurrence.js';
 import { dueScheduleOf } from '../common/recurring.js';
 import { APP_CONFIG, type AppConfig } from '../config/env.js';
-import { Prisma, type Commitment } from '../generated/prisma/client.js';
+import { Prisma, type Commitment, type CreditCard } from '../generated/prisma/client.js';
 import type { ReportedExpenseCategory } from '../generated/prisma/enums.js';
 import { IncomesService } from '../incomes/incomes.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { plannedSaving } from '../savings/goal-outlook.js';
 import { scheduleOf } from '../subscriptions/subscriptions.mapper.js';
+import { dueCardSchedule, plannedPayment } from '../cards/card-status.js';
 import type { Actuals, Plan, PlannedItem } from './plan.js';
 
 const SCHEDULED = { status: 'ACTIVE', nextDate: { not: null } } as const;
@@ -35,7 +36,7 @@ export class PlanningService {
 
   async loadPlan(userId: string): Promise<Plan> {
     const orderBy = { name: 'asc' } as const;
-    const [subscriptions, recurring, sources, commitments, limits, goals] = await Promise.all([
+    const [subscriptions, recurring, sources, commitments, limits, goals, cards] = await Promise.all([
       this.prisma.subscription.findMany({ where: { userId, archivedAt: null }, orderBy }),
       this.prisma.recurringExpense.findMany({ where: { userId, ...SCHEDULED }, orderBy }),
       this.incomes.listEstimated(userId),
@@ -45,6 +46,7 @@ export class PlanningService {
         where: { userId, closedAt: null, monthlyContribution: { not: null } },
         include: { movements: true },
       }),
+      this.loadCards(userId, { closedAt: null }),
     ]);
 
     const items: PlannedItem[] = [];
@@ -67,7 +69,35 @@ export class PlanningService {
     items.push(...commitments.map(toPlannedItem));
     const today = this.today();
     const savings = goals.flatMap((goal) => plannedSaving(goal, today) ?? []);
-    return { items, savings, limits: new Map(limits.map(({ category, amount }) => [category, amount])) };
+    const plannedCards = cards.map(({ card, balance }) => ({
+      id: card.id,
+      name: `${card.bank} ${card.name}`,
+      balance,
+      payment: plannedPayment(card),
+      schedule: dueCardSchedule(card),
+    }));
+    return { items, savings, cards: plannedCards, limits: new Map(limits.map(({ category, amount }) => [category, amount])) };
+  }
+
+  /** Cartes suivies et leur solde estimé : solde relevé, achats portés à la carte et paiements enregistrés depuis. */
+  async loadCards(userId: string, where: Prisma.CreditCardWhereInput = {}): Promise<{ card: CreditCard; balance: Prisma.Decimal }[]> {
+    const cards = await this.prisma.creditCard.findMany({ where: { ...where, userId }, orderBy: [{ bank: 'asc' }, { name: 'asc' }] });
+    return Promise.all(
+      cards.map(async (card) => {
+        const since = datedAfter(card);
+        const _sum = { amount: true } as const;
+        const [expenses, subscriptions, payments] = await Promise.all([
+          this.prisma.expense.aggregate({ where: { cardId: card.id, ...since('spentOn') }, _sum }),
+          this.prisma.subscriptionPayment.aggregate({ where: { cardId: card.id, ...since('paidOn') }, _sum }),
+          this.prisma.creditCardPayment.aggregate({ where: { cardId: card.id, ...since('paidOn') }, _sum }),
+        ]);
+        const balance = card.recordedBalance
+          .add(expenses._sum.amount ?? 0)
+          .add(subscriptions._sum.amount ?? 0)
+          .sub(payments._sum.amount ?? 0);
+        return { card, balance };
+      }),
+    );
   }
 
   /** Montants réels du mois en cours, en dollars canadiens. */
@@ -106,19 +136,17 @@ export class PlanningService {
   async loadBalance(userId: string): Promise<EstimatedBalance | null> {
     const balance = await this.prisma.accountBalance.findUnique({ where: { userId } });
     if (!balance) return null;
-    const datedSince = <Field extends string>(field: Field) => ({
-      OR: [
-        { [field]: { gt: balance.asOf } },
-        { [field]: balance.asOf, createdAt: { gt: balance.recordedAt } },
-      ],
-    });
+    const datedSince = datedAfter(balance);
     const since = <Field extends string>(field: Field) => ({ currency: PRIMARY_CURRENCY, ...datedSince(field) });
+    // Un achat porté à une carte suivie ne sort du compte qu'au paiement de la carte.
+    const cardId = null;
     const _sum = { amount: true } as const;
-    const [received, spent, paid, saved] = await Promise.all([
+    const [received, spent, paid, saved, cards] = await Promise.all([
       this.prisma.incomeReceipt.aggregate({ where: { userId, ...since('receivedOn') }, _sum }),
-      this.prisma.expense.aggregate({ where: { userId, ...since('spentOn') }, _sum }),
-      this.prisma.subscriptionPayment.aggregate({ where: { subscription: { userId }, ...since('paidOn') }, _sum }),
+      this.prisma.expense.aggregate({ where: { userId, cardId, ...since('spentOn') }, _sum }),
+      this.prisma.subscriptionPayment.aggregate({ where: { subscription: { userId }, cardId, ...since('paidOn') }, _sum }),
       this.prisma.savingsMovement.aggregate({ where: { goal: { userId }, ...datedSince('movedOn') }, _sum }),
+      this.prisma.creditCardPayment.aggregate({ where: { card: { userId }, ...datedSince('paidOn') }, _sum }),
     ]);
     return {
       recorded: balance.amount,
@@ -127,7 +155,8 @@ export class PlanningService {
         .add(received._sum.amount ?? 0)
         .sub(spent._sum.amount ?? 0)
         .sub(paid._sum.amount ?? 0)
-        .sub(saved._sum.amount ?? 0),
+        .sub(saved._sum.amount ?? 0)
+        .sub(cards._sum.amount ?? 0),
     };
   }
 
@@ -136,6 +165,16 @@ export class PlanningService {
     await this.prisma.accountBalance.upsert({ where: { userId }, create: { userId, ...data }, update: data });
   }
 }
+
+/**
+ * Mouvements postérieurs à un solde relevé. Le jour du relevé, seuls comptent ceux qui ont été
+ * saisis après lui : les autres y figurent déjà.
+ */
+const datedAfter =
+  ({ asOf, recordedAt }: { asOf: Date; recordedAt: Date }) =>
+  <Field extends string>(field: Field) => ({
+    OR: [{ [field]: { gt: asOf } }, { [field]: asOf, createdAt: { gt: recordedAt } }],
+  });
 
 export function commitmentSchedule({ plannedOn, intervalUnit, intervalCount }: Commitment): DueSchedule | OneOff {
   const next = toIsoDate(plannedOn);

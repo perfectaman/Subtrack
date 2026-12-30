@@ -2,12 +2,12 @@ import { ApiProperty } from '@nestjs/swagger';
 import { BudgetCategoryDto } from '../budget/budget.dto.js';
 import { MoneyDto } from '../common/money.js';
 import { SubscriptionCategory } from '../generated/prisma/enums.js';
-import { PLANNED_KINDS, type PlannedKind } from '../planning/plan.js';
+import { DUE_KINDS, type DueKind } from '../planning/plan.js';
 import { SavingsOverviewDto } from '../savings/savings.dto.js';
 
 export class DueItemDto extends MoneyDto {
-  @ApiProperty({ enum: PLANNED_KINDS }) kind: PlannedKind;
-  @ApiProperty({ description: "Identifiant de l'abonnement, de la dépense récurrente, de la source ou de l'engagement" }) id: string;
+  @ApiProperty({ enum: DUE_KINDS }) kind: DueKind;
+  @ApiProperty({ description: "Identifiant de l'abonnement, de la dépense récurrente, de la source, de l'engagement ou de la carte" }) id: string;
   @ApiProperty() name: string;
   @ApiProperty({ format: 'date' }) date: string;
   @ApiProperty({ description: 'Seul le montant brut du revenu est connu' }) isGross: boolean;

@@ -9,6 +9,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -73,6 +74,31 @@ export const IsOptionalText = (maxLength: number, label: string) =>
     MaxLength(maxLength, { message: `${label} : ${maxLength} caractères au plus.` }),
   );
 
+/** Refuse tout ce qui ressemble à un numéro de carte ou de compte. */
+const NoCardNumber = () =>
+  Matches(/^(?!.*(?:\d[ -]?){8})/, {
+    message: "N'enregistrez jamais un numéro de carte ou de compte. Utilisez un repère comme « Visa perso ».",
+  });
+
+export const IsLabel = (maxLength: number, label: string) =>
+  applyDecorators(
+    ApiProperty({ maxLength }),
+    mapString((value) => value),
+    IsString(),
+    IsNotEmpty({ message: `${label} : ce champ est obligatoire.` }),
+    MaxLength(maxLength, { message: `${label} : ${maxLength} caractères au plus.` }),
+    NoCardNumber(),
+  );
+
+/** Carte de crédit suivie. Sans effet si le moyen de paiement n'est pas une carte de crédit. */
+export const IsOptionalCard = () =>
+  applyDecorators(
+    ApiPropertyOptional({ type: String, format: 'uuid', nullable: true }),
+    mapString(emptyToNull),
+    IsOptional(),
+    IsUUID(undefined, { message: 'Carte inconnue.' }),
+  );
+
 export const IsKnown = (values: Record<string, string>, enumName: string, message: string) =>
   applyDecorators(ApiProperty({ enum: values, enumName }), IsEnum(values, { message }));
 
@@ -103,12 +129,7 @@ export const IsOptionalPaymentMethod = () =>
   );
 
 export const IsOptionalPaymentLabel = () =>
-  applyDecorators(
-    IsOptionalText(60, 'Repère'),
-    Matches(/^(?!.*(?:\d[ -]?){8})/, {
-      message: "N'enregistrez jamais un numéro de carte ou de compte. Utilisez un repère comme « Visa perso ».",
-    }),
-  );
+  applyDecorators(IsOptionalText(60, 'Repère'), NoCardNumber());
 
 export class SettleDueDto {
   /** Échéance affichée à l'utilisateur : empêche de traiter deux fois la même. */

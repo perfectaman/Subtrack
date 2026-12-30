@@ -47,6 +47,7 @@ export class ProjectedMonthDto {
   @ApiProperty() income: string;
   @ApiProperty() spending: string;
   @ApiProperty({ description: 'Revenus moins dépenses, avant épargne' }) net: string;
+  @ApiProperty({ description: 'Paiements de cartes encore prévus. Ils ne sont pas des dépenses.' }) cardPayments: string;
   @ApiProperty({ description: 'Versements encore prévus vers les objectifs d’épargne' }) savings: string;
   @ApiProperty({ type: String, nullable: true }) endBalance: string | null;
 }
@@ -58,7 +59,7 @@ export class LowestBalanceDto {
 
 export class ProjectionDto {
   @ApiProperty({ type: [ProjectedMonthDto], description: 'Mois en cours, puis douze mois complets' }) months: ProjectedMonthDto[];
-  @ApiProperty({ description: 'Moyenne mensuelle sur les douze mois complets' }) savingsCapacity: string;
+  @ApiProperty({ description: 'Moyenne mensuelle sur les douze mois complets, paiements de cartes déduits' }) savingsCapacity: string;
   @ApiProperty({ type: LowestBalanceDto, nullable: true }) lowest: LowestBalanceDto | null;
 }
 

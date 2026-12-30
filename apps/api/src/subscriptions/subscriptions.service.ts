@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { linkedCard } from '../cards/linked-card.js';
 import { fromIsoDate, optionalDate, todayIn, type IsoDate } from '../common/dates.js';
 import { resolveAnchor } from '../common/recurrence.js';
 import { advanceDue, assertNotFuture } from '../common/settle-due.js';
@@ -43,8 +44,10 @@ export class SubscriptionsService {
   }
 
   async create(userId: string, dto: SaveSubscriptionDto): Promise<SubscriptionDto> {
+    const data = this.toData(dto);
+    const cardId = await linkedCard(this.prisma, userId, dto);
     const created = await this.prisma.subscription.create({
-      data: { ...this.toData(dto), userId, anchorDate: optionalDate(dto.nextPaymentDate) },
+      data: { ...data, cardId, userId, anchorDate: optionalDate(dto.nextPaymentDate) },
     });
     return toSubscriptionDto(created, this.today());
   }
@@ -56,7 +59,8 @@ export class SubscriptionsService {
       { ...current, nextDate: current.nextPaymentDate },
       { ...data, nextDate: data.nextPaymentDate },
     );
-    const updated = await this.prisma.subscription.update({ where: { id }, data: { ...data, anchorDate } });
+    const cardId = await linkedCard(this.prisma, userId, dto);
+    const updated = await this.prisma.subscription.update({ where: { id }, data: { ...data, cardId, anchorDate } });
     return toSubscriptionDto(updated, this.today());
   }
 
@@ -111,13 +115,13 @@ export class SubscriptionsService {
   }
 
   private createPayment(
-    { id, currency }: Subscription,
+    { id, currency, cardId }: Subscription,
     { amount, paidOn }: PaymentInputDto,
     tx: Prisma.TransactionClient = this.prisma,
   ) {
     assertNotFuture(paidOn, this.today());
     return tx.subscriptionPayment.create({
-      data: { subscriptionId: id, amount, currency, paidOn: fromIsoDate(paidOn) },
+      data: { subscriptionId: id, cardId, amount, currency, paidOn: fromIsoDate(paidOn) },
     });
   }
 

@@ -1,4 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { linkedCard } from '../cards/linked-card.js';
 import { fromIsoDate, optionalIsoDate, todayIn, toIsoDate, withinMonth, type IsoDate, type MonthRange } from '../common/dates.js';
 import { CurrencyTotals, formatAmount, PRIMARY_CURRENCY } from '../common/money.js';
 import { monthlyAmount, resolveAnchor } from '../common/recurrence.js';
@@ -64,15 +65,17 @@ export class ExpensesService {
 
   async createRecurring(userId: string, dto: SaveRecurringExpenseDto): Promise<void> {
     const data = toRecurringExpenseData(dto);
-    await this.prisma.recurringExpense.create({ data: { ...data, userId, anchorDate: data.nextDate } });
+    const cardId = await linkedCard(this.prisma, userId, dto);
+    await this.prisma.recurringExpense.create({ data: { ...data, cardId, userId, anchorDate: data.nextDate } });
   }
 
   async replaceRecurring(userId: string, id: string, dto: SaveRecurringExpenseDto): Promise<void> {
     const current = await this.findRecurring(userId, id);
     const data = toRecurringExpenseData(dto);
+    const cardId = await linkedCard(this.prisma, userId, dto);
     await this.prisma.recurringExpense.update({
       where: { id },
-      data: { ...data, anchorDate: resolveAnchor(current, data) },
+      data: { ...data, cardId, anchorDate: resolveAnchor(current, data) },
     });
   }
 
@@ -85,7 +88,7 @@ export class ExpensesService {
   async confirmDue(userId: string, id: string, dto: ConfirmDueDto): Promise<void> {
     assertNotFuture(dto.settledOn, this.today());
     const recurring = await this.findRecurring(userId, id);
-    const { name, category, nature, currency, paymentMethod, paymentLabel } = recurring;
+    const { name, category, nature, currency, paymentMethod, paymentLabel, cardId } = recurring;
     await this.prisma.$transaction(async (tx) => {
       await this.advance(tx, recurring, dto.dueDate);
       await tx.expense.create({
@@ -98,6 +101,7 @@ export class ExpensesService {
           currency,
           paymentMethod,
           paymentLabel,
+          cardId,
           amount: dto.amount,
           spentOn: fromIsoDate(dto.settledOn),
         },
@@ -110,11 +114,13 @@ export class ExpensesService {
   }
 
   async create(userId: string, dto: SaveExpenseDto): Promise<void> {
-    await this.prisma.expense.create({ data: { ...this.toExpenseData(dto), userId } });
+    const cardId = await linkedCard(this.prisma, userId, dto);
+    await this.prisma.expense.create({ data: { ...this.toExpenseData(dto), cardId, userId } });
   }
 
   async replace(userId: string, id: string, dto: SaveExpenseDto): Promise<void> {
-    const { count } = await this.prisma.expense.updateMany({ where: { id, userId }, data: this.toExpenseData(dto) });
+    const cardId = await linkedCard(this.prisma, userId, dto);
+    const { count } = await this.prisma.expense.updateMany({ where: { id, userId }, data: { ...this.toExpenseData(dto), cardId } });
     if (count === 0) throw notFound();
   }
 
@@ -135,7 +141,7 @@ export class ExpensesService {
     return [
       ...expenses.map(toExpenseDto),
       ...payments.map(
-        ({ id, amount, currency, paidOn, subscription }): ExpenseDto => ({
+        ({ id, amount, currency, paidOn, cardId, subscription }): ExpenseDto => ({
           id,
           name: subscription.name,
           category: 'SUBSCRIPTIONS',
@@ -147,6 +153,7 @@ export class ExpensesService {
           subscriptionId: subscription.id,
           paymentMethod: subscription.paymentMethod,
           paymentLabel: subscription.paymentLabel,
+          cardId,
           notes: null,
         }),
       ),
@@ -201,6 +208,7 @@ const toExpenseDto = (expense: Expense): ExpenseDto => ({
   subscriptionId: null,
   paymentMethod: expense.paymentMethod,
   paymentLabel: expense.paymentLabel,
+  cardId: expense.cardId,
   notes: expense.notes,
 });
 
@@ -221,6 +229,7 @@ function toRecurringDto(row: RecurringExpense, today: IsoDate): RecurringExpense
     monthlyAmount: formatAmount(monthlyAmount(row.amount, { unit: row.intervalUnit, count: row.intervalCount })),
     paymentMethod: row.paymentMethod,
     paymentLabel: row.paymentLabel,
+    cardId: row.cardId,
     notes: row.notes,
   };
 }

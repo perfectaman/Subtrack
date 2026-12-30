@@ -127,7 +127,7 @@ describe('Épargne', () => {
   it('supprime un objectif avec ses versements', async () => {
     const { id } = await create();
     await post(`/savings/goals/${id}/movements`, deposit('10'));
-    expect(await get('/export')).toMatchObject({ version: 4, savingsGoals: [{ name: 'Voyage', movements: [{ amount: '10' }] }] });
+    expect(await get('/export')).toMatchObject({ version: 5, savingsGoals: [{ name: 'Voyage', movements: [{ amount: '10' }] }] });
     await owner.delete(`/api/savings/goals/${id}`).expect(204);
     await owner.delete(`/api/savings/goals/${id}`).expect(404);
     await post(`/savings/goals/${id}/movements`, deposit('10'), 404);

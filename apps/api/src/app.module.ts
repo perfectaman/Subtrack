@@ -6,6 +6,8 @@ import { AnalysisService } from './analysis/analysis.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BudgetController } from './budget/budget.controller.js';
 import { BudgetService } from './budget/budget.service.js';
+import { CardsController } from './cards/cards.controller.js';
+import { CardsService } from './cards/cards.service.js';
 import { CommitmentsController } from './commitments/commitments.controller.js';
 import { CommitmentsService } from './commitments/commitments.service.js';
 import { ConfigModule } from './config/config.module.js';
@@ -42,6 +44,7 @@ import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
     BudgetController,
     CommitmentsController,
     SavingsController,
+    CardsController,
     AnalysisController,
     DashboardController,
     ExportController,
@@ -56,6 +59,7 @@ import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
     BudgetService,
     CommitmentsService,
     SavingsService,
+    CardsService,
     AnalysisService,
     DashboardService,
   ],
